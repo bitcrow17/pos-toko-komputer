@@ -731,7 +731,7 @@ function PartnerServicesContent() {
               <button
                 type="button"
                 onClick={() => setFeeModalTicket(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition"
               >
                 <span className="sr-only">Tutup</span>
                 &times;
@@ -788,7 +788,7 @@ function PartnerServicesContent() {
                   value={diagnosisNote}
                   onChange={(e) => setDiagnosisNote(e.target.value)}
                   placeholder="Tuliskan hasil diagnosa, sparepart yang diganti, atau kendala pengerjaan..."
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-y"
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-y"
                 />
               </div>
 
@@ -821,7 +821,7 @@ function PartnerServicesContent() {
                   onChange={(e) => setMarkRepaired(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
                 />
-                <span className={markComplaintReturn ? "text-slate-400" : "text-slate-900"}>
+                <span className={markComplaintReturn ? "text-slate-500 font-medium" : "text-slate-900"}>
                   Tandai unit sudah selesai diperbaiki
                 </span>
               </label>

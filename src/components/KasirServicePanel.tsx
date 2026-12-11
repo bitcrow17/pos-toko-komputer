@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   getComplaintWarning,
   getServiceKasirStatus,
+  isWarrantyComplaint,
   SERVICE_ACCESSORY_LABEL,
   SERVICE_KASIR_STATUS_BADGE,
   SERVICE_KASIR_STATUS_LABEL,
@@ -238,7 +239,7 @@ export default function KasirServicePanel() {
     setPayTicket(ticket);
     setPayMethod("CASH");
     setCashPaidInput(
-      ticket.isComplaint || ticket.customerFee === 0
+      isWarrantyComplaint(ticket) || ticket.customerFee === 0
         ? "0"
         : String(ticket.customerFee),
     );
@@ -251,7 +252,9 @@ export default function KasirServicePanel() {
 
     void (async () => {
       try {
-        const amountDue = payTicket.isComplaint ? 0 : payTicket.customerFee;
+        const amountDue = isWarrantyComplaint(payTicket)
+          ? 0
+          : payTicket.customerFee;
         const cashPaid = parseRupiahInput(cashPaidInput);
         const tx = await collectServicePayment(payTicket.id, {
           paymentMethod: payMethod,
@@ -278,7 +281,7 @@ export default function KasirServicePanel() {
   }
 
   const amountDue = payTicket
-    ? payTicket.isComplaint
+    ? isWarrantyComplaint(payTicket)
       ? 0
       : payTicket.customerFee
     : 0;
@@ -447,7 +450,7 @@ export default function KasirServicePanel() {
                       />
                       {SERVICE_ACCESSORY_LABEL[item]}
                       {locked && (
-                        <span className="text-[10px] text-slate-400">wajib</span>
+                        <span className="text-[10px] font-semibold text-slate-600">wajib</span>
                       )}
                     </label>
                   );
@@ -533,7 +536,7 @@ export default function KasirServicePanel() {
         {subTab === "status" && (
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <label className="block max-w-md flex-1 text-sm text-slate-400">
+              <label className="block max-w-md flex-1 text-xs font-bold uppercase tracking-wider text-slate-700">
                 Cari tiket / pelanggan / perangkat
                 <input
                   type="search"
@@ -576,12 +579,12 @@ export default function KasirServicePanel() {
                     <th className="px-4 py-3 text-right">Cetak</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-slate-100">
                   {filteredServices.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-4 py-10 text-center text-slate-500"
+                        className="px-4 py-10 text-center text-sm font-medium text-slate-600"
                       >
                         Tidak ada tiket yang cocok.
                       </td>
@@ -595,7 +598,7 @@ export default function KasirServicePanel() {
                       return (
                         <tr key={ticket.id} className={TABLE_ROW_CLASS}>
                           <td className="px-4 py-3">
-                            <p className="font-mono text-cyan-300">
+                            <p className="font-mono font-bold text-violet-700">
                               {ticket.ticketNo}
                             </p>
                             {ticket.isComplaint && (
@@ -605,24 +608,24 @@ export default function KasirServicePanel() {
                             )}
                           </td>
                           <td className="px-4 py-3">
-                            <p className="text-slate-200">
+                            <p className="font-semibold text-slate-900">
                               {ticket.customerName}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs font-medium text-slate-600">
                               {ticket.customerPhone}
                             </p>
                           </td>
                           <td className="px-4 py-3">
-                            <p className="text-slate-200">
+                            <p className="font-medium text-slate-800">
                               {ticket.deviceName}
                             </p>
                             {partner && (
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs font-medium text-slate-600">
                                 Mitra: {partner.name}
                               </p>
                             )}
                             {ticket.isComplaint && (
-                              <p className="mt-1 text-xs text-red-300">
+                              <p className="mt-1 text-xs font-semibold text-red-600">
                                 Garansi dari #{ticket.originalTicketNo}
                               </p>
                             )}
@@ -634,8 +637,8 @@ export default function KasirServicePanel() {
                               {SERVICE_KASIR_STATUS_LABEL[kasirStatus]}
                             </span>
                           </td>
-                          <td className="px-4 py-3 tabular-nums text-slate-300">
-                            {ticket.isComplaint
+                          <td className="px-4 py-3 tabular-nums font-semibold text-slate-900">
+                            {isWarrantyComplaint(ticket)
                               ? "Rp 0 (garansi)"
                               : formatRupiah(ticket.customerFee)}
                           </td>
@@ -650,7 +653,7 @@ export default function KasirServicePanel() {
                                   variant: "reprint",
                                 })
                               }
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs text-slate-300 hover:border-cyan-500/50 hover:bg-slate-800 hover:text-cyan-200"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                             >
                               <PrinterIcon className="h-3.5 w-3.5" />
                               Cetak Ulang
@@ -672,15 +675,15 @@ export default function KasirServicePanel() {
               <h2 className="text-lg font-bold text-slate-800">
                 Pelunasan Servis Keluar
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm font-medium text-slate-600">
                 Unit berstatus Selesai / Siap Diambil — bayar & serahkan ke
                 pelanggan. Uang masuk tercatat sebagai kas{" "}
-                <strong className="text-violet-300">SERVICE</strong>.
+                <strong className="text-violet-700 font-bold">SERVICE</strong>.
               </p>
             </div>
 
             {readyForPickup.length === 0 ? (
-              <div className={`${CARD_CLASS} px-4 py-12 text-center text-slate-500`}>
+              <div className={`${CARD_CLASS} px-4 py-12 text-center text-sm font-medium text-slate-600`}>
                 Belum ada unit siap diambil.
               </div>
             ) : (
@@ -693,23 +696,23 @@ export default function KasirServicePanel() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-semibold text-cyan-300">
+                          <span className="font-mono font-bold text-violet-700">
                             {ticket.ticketNo}
                           </span>
                           {ticket.isComplaint && <ComplaintBadge />}
                         </div>
-                        <p className="text-slate-200">
+                        <p className="font-bold text-slate-900">
                           {ticket.customerName} · {ticket.customerPhone}
                         </p>
-                        <p className="text-sm text-slate-400">
+                        <p className="text-sm font-medium text-slate-600">
                           {ticket.deviceName}
                           {ticket.serialNumber
                             ? ` · ${ticket.serialNumber}`
                             : ""}
                         </p>
-                        <p className="text-sm font-medium text-slate-800">
+                        <p className="text-sm font-bold text-slate-900">
                           Tagihan:{" "}
-                          {ticket.isComplaint
+                          {isWarrantyComplaint(ticket)
                             ? "Rp 0 (komplain/garansi)"
                             : formatRupiah(ticket.customerFee)}
                         </p>
@@ -733,7 +736,7 @@ export default function KasirServicePanel() {
 
       {payTicket && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="service-pay-title"
@@ -741,18 +744,18 @@ export default function KasirServicePanel() {
           <button
             type="button"
             aria-label="Tutup"
-            className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm"
+            className="absolute inset-0"
             onClick={() => setPayTicket(null)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-            <div className="border-b border-slate-800 px-5 py-4">
+          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="border-b border-slate-100 px-5 py-4">
               <h2
                 id="service-pay-title"
-                className="text-lg font-semibold text-white"
+                className="text-lg font-bold text-slate-900"
               >
                 Pembayaran Servis
               </h2>
-              <p className="text-sm text-slate-400">{payTicket.ticketNo}</p>
+              <p className="text-xs font-mono font-bold text-violet-700">{payTicket.ticketNo}</p>
             </div>
 
             <div className="space-y-4 px-5 py-4">
@@ -764,35 +767,35 @@ export default function KasirServicePanel() {
               )}
 
               {payError && (
-                <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                <p className="rounded-lg border border-red-500/30 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
                   {payError}
                 </p>
               )}
 
-              <div className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3">
-                <p className="text-xs text-slate-500">Total tagihan</p>
-                <p className="text-2xl font-semibold tabular-nums text-white">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total tagihan</p>
+                <p className="text-2xl font-black tabular-nums text-slate-900">
                   {formatRupiah(amountDue)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs font-medium text-slate-600">
                   Kas masuk kategori SERVICE
                 </p>
               </div>
 
               <fieldset>
-                <legend className="mb-2 text-xs font-semibold uppercase text-slate-500">
+                <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700">
                   Metode Bayar
                 </legend>
-                <div className="inline-flex rounded-lg border border-slate-700 p-1">
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
                   {(["CASH", "QRIS", "TRANSFER"] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setPayMethod(m)}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                         payMethod === m
-                          ? "bg-cyan-600 text-white"
-                          : "text-slate-400"
+                          ? "bg-indigo-600 text-white shadow-xs"
+                          : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/60"
                       }`}
                     >
                       {m === "CASH" ? "Tunai" : m === "QRIS" ? "QRIS" : "Transfer"}
@@ -803,7 +806,7 @@ export default function KasirServicePanel() {
 
               {payMethod === "CASH" && amountDue > 0 && (
                 <>
-                  <label className="block text-sm text-slate-400">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                     Uang Diterima
                     <input
                       type="text"
@@ -813,9 +816,9 @@ export default function KasirServicePanel() {
                       className={`${INPUT_CLASS} mt-1.5`}
                     />
                   </label>
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm font-medium text-slate-700">
                     Kembalian:{" "}
-                    <span className="font-semibold text-emerald-300">
+                    <span className="font-bold text-emerald-700">
                       {formatRupiah(changeAmount)}
                     </span>
                   </p>
@@ -823,11 +826,11 @@ export default function KasirServicePanel() {
               )}
             </div>
 
-            <div className="flex gap-3 border-t border-slate-800 px-5 py-4">
+            <div className="flex gap-3 border-t border-slate-100 px-5 py-4">
               <button
                 type="button"
                 onClick={() => setPayTicket(null)}
-                className="flex-1 rounded-xl border border-slate-700 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+                className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>

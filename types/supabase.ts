@@ -6,6 +6,7 @@ import type {
   PartnerStatus,
   ServiceAccessory,
   ServiceStatus,
+  WarrantyStatus,
 } from "@/types/service";
 
 /** Baris tabel `customers` di Supabase (snake_case) */
@@ -102,6 +103,9 @@ export interface DbService {
   partner_fee: number;
   customer_fee: number;
   is_complaint: boolean;
+  parent_service_id?: string | null;
+  legacy_reference_no?: string | null;
+  warranty_status?: WarrantyStatus | null;
   original_ticket_no?: string | null;
   accessories?: ServiceAccessory[] | null;
   estimated_completion_date?: string | null;

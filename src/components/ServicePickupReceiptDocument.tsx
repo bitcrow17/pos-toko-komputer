@@ -1,6 +1,7 @@
 "use client";
 
 import { useStoreSettings } from "@/src/context/StoreSettingsContext";
+import { isWarrantyComplaint } from "@/lib/service";
 import type { ServiceTicket } from "@/types/service";
 import type { Transaction } from "@/types/transaction";
 import type { ReceiptLayout } from "./ReceiptPrintBar";
@@ -106,7 +107,7 @@ export default function ServicePickupReceiptDocument({
         >
           {formatTimestamp(transaction.timestamp)}
         </p>
-        {ticket.isComplaint && (
+        {isWarrantyComplaint(ticket) && (
           <p
             className={`mt-2 font-semibold text-red-700 ${isCompact ? "text-[10px]" : "text-xs"}`}
           >

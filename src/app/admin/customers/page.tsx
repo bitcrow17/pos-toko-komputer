@@ -214,27 +214,27 @@ export default function AdminCustomersPage() {
                   return (
                     <tr key={customer.id} className={TABLE_ROW_CLASS}>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-800">{customer.name}</p>
-                        <p className="font-mono text-xs text-indigo-600">{customer.code}</p>
+                        <p className="font-bold text-slate-900">{customer.name}</p>
+                        <p className="font-mono text-xs font-bold text-indigo-700">{customer.code}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block ${TYPE_BADGE[customer.type]}`}>
+                        <span className={`inline-block font-semibold ${TYPE_BADGE[customer.type]}`}>
                           {customer.type}
                         </span>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs font-medium text-slate-600">
                           {CUSTOMER_TYPE_LABEL[customer.type]}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="tabular-nums text-slate-800">{customer.phone}</p>
-                        <p className="line-clamp-2 max-w-xs text-xs text-slate-500">
+                        <p className="tabular-nums font-semibold text-slate-900">{customer.phone}</p>
+                        <p className="line-clamp-2 max-w-xs text-xs font-medium text-slate-600">
                           {customer.address || "—"}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-medium text-amber-700">
+                      <td className="px-4 py-3 text-right tabular-nums font-bold text-amber-700">
                         {formatRupiah(outstanding)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-500">
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-slate-700">
                         {customer.creditLimit != null
                           ? formatRupiah(customer.creditLimit)
                           : "—"}
@@ -244,14 +244,14 @@ export default function AdminCustomersPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(customer)}
-                            className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs`}
+                            className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs font-semibold`}
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(customer)}
-                            className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                            className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                           >
                             Hapus
                           </button>
@@ -265,7 +265,7 @@ export default function AdminCustomersPage() {
           </table>
         </div>
 
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs font-medium text-slate-600">
           Menampilkan {filteredCustomers.length} dari {customers.length} pelanggan ·
           Total sisa utang dihitung dari piutang berjalan.
         </p>

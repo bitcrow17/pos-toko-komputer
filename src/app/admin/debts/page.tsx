@@ -217,20 +217,20 @@ export default function AdminDebtsPage() {
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <article className={STAT_CARD}>
-            <p className="text-sm text-slate-500">Total Piutang Berjalan</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Piutang Berjalan</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-amber-700">
               {formatRupiah(stats.totalOutstanding)}
             </p>
           </article>
           <article className={STAT_CARD}>
-            <p className="text-sm text-slate-500">Total Pelanggan Berutang</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Pelanggan Berutang</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">
               {stats.debtorCount.toLocaleString("id-ID")}
             </p>
           </article>
           <article className={STAT_CARD}>
-            <p className="text-sm text-slate-500">Jatuh Tempo Minggu Ini</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-red-600">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Jatuh Tempo Minggu Ini</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-red-600">
               {stats.dueThisWeek.toLocaleString("id-ID")}
             </p>
           </article>
@@ -238,23 +238,23 @@ export default function AdminDebtsPage() {
 
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            <label className="block text-sm font-medium text-slate-600">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Cari Pelanggan / Nota / ID Utang
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Nama, HP, DEBT-0001, INV-..."
-                className={`${INPUT_CLASS} mt-1.5 max-w-md`}
+                className={`${INPUT_CLASS} mt-1.5 max-w-md font-medium text-slate-900`}
               />
             </label>
 
-            <label className="block text-sm font-medium text-slate-600">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Filter Pelanggan
               <select
                 value={selectedCustomer}
                 onChange={(e) => setSelectedCustomer(e.target.value)}
-                className={`${SELECT_CLASS} mt-1.5 min-w-[14rem]`}
+                className={`${SELECT_CLASS} mt-1.5 min-w-[14rem] font-semibold text-slate-800`}
                 aria-label="Filter pelanggan"
               >
                 <option value="ALL">Semua Pelanggan</option>
@@ -340,30 +340,30 @@ export default function AdminDebtsPage() {
 
                     return (
                       <tr key={debt.id} className={TABLE_ROW_CLASS}>
-                        <td className="px-4 py-3 font-mono text-xs text-indigo-700">
+                        <td className="px-4 py-3 font-mono text-xs font-bold text-indigo-700">
                           {debt.id}
                         </td>
                         <td className="px-4 py-3">
-                          <p className="font-medium text-slate-800">
+                          <p className="font-bold text-slate-900">
                             {debt.customerName}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs font-medium text-slate-600">
                             {debt.customerPhone}
                           </p>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700">
                           {debt.transactionId}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-slate-800">
+                        <td className="px-4 py-3 text-right tabular-nums font-bold text-slate-900">
                           {formatRupiah(debt.totalAmount)}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-emerald-700">
+                        <td className="px-4 py-3 text-right tabular-nums font-bold text-emerald-700">
                           {formatRupiah(debt.paidAmount)}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums font-medium text-amber-700">
+                        <td className="px-4 py-3 text-right tabular-nums font-bold text-amber-700">
                           {formatRupiah(debt.remainingAmount)}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className="px-4 py-3 text-slate-800 font-medium">
                           {formatDate(debt.dueDate)}
                         </td>
                         <td className="px-4 py-3 text-center">

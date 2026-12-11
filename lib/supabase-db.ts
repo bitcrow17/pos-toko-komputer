@@ -276,6 +276,40 @@ export async function deleteServiceFromDb(id: string): Promise<void> {
   throwIfError(error, "Gagal menghapus tiket servis");
 }
 
+/**
+ * Pencarian cepat tiket servis di Supabase untuk input komplain.
+ * Mencari berdasarkan nomor tiket, nama pelanggan, nomor HP/WhatsApp, atau perangkat.
+ * Dibatasi maksimal 10-15 baris untuk kecepatan tinggi.
+ */
+export async function searchServiceTicketsForComplaint(
+  query: string,
+  limit = 15,
+): Promise<ServiceTicket[]> {
+  const clean = query.trim();
+  if (clean.length < 2) return [];
+
+  try {
+    const pattern = `%${escapeIlike(clean)}%`;
+    const { data, error } = await supabase
+      .from("services")
+      .select("*")
+      .or(
+        `ticket_no.ilike.${pattern},customer_name.ilike.${pattern},customer_phone.ilike.${pattern},device_name.ilike.${pattern}`,
+      )
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.warn("Supabase complaint search error, fallback available:", error.message);
+      return [];
+    }
+    return (data as DbService[]).map(mapDbService);
+  } catch (err) {
+    console.warn("searchServiceTicketsForComplaint caught error:", err);
+    return [];
+  }
+}
+
 /** Ambil seluruh mitra dari Supabase */
 export async function fetchPartners(): Promise<Partner[]> {
   const { data, error } = await supabase

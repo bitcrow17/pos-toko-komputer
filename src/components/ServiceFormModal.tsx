@@ -127,25 +127,25 @@ export default function ServiceFormModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
       >
-        <div className="border-b border-slate-800 px-5 py-4">
-          <h2 id="service-form-title" className="text-lg font-semibold text-white">
+        <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-4">
+          <h2 id="service-form-title" className="text-lg font-bold text-slate-900">
             Input Servis Baru
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-xs font-medium text-slate-600">
             Data pelanggan, perangkat, dan tipe penanganan servis.
           </p>
         </div>
 
         <div className="space-y-4 px-5 py-4">
           {error && (
-            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
               {error}
             </p>
           )}
 
-          <label className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 px-3 py-3 text-sm text-slate-200">
+          <label className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm">
             <input
               type="checkbox"
               checked={isComplaint}
@@ -153,20 +153,20 @@ export default function ServiceFormModal({
                 setIsComplaint(e.target.checked);
                 if (e.target.checked) setCustomerFeeInput("0");
               }}
-              className="mt-0.5 rounded border-slate-600 bg-slate-950 text-red-500"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
             />
             <span>
-              <span className="font-semibold text-red-300">
+              <span className="font-bold text-red-900">
                 Barang Komplain / Garansi Ulang
               </span>
-              <span className="mt-0.5 block text-xs text-slate-400">
+              <span className="mt-0.5 block text-xs font-medium text-red-800">
                 Biaya pelanggan otomatis Rp 0 — anti double-payment.
               </span>
             </span>
           </label>
 
           {isComplaint && (
-            <label className="block text-sm text-slate-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Nomor Nota / Tiket Servis Sebelumnya
               <input
                 type="text"
@@ -180,7 +180,7 @@ export default function ServiceFormModal({
           )}
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Data Pelanggan
             </legend>
             <CustomerAutocomplete
@@ -194,15 +194,15 @@ export default function ServiceFormModal({
               nameLabel="Nama Pelanggan"
               phoneLabel="Nomor HP"
               inputClassName={INPUT_CLASS}
-              labelClassName="text-sm text-slate-400"
+              labelClassName="text-xs font-bold uppercase tracking-wider text-slate-700"
             />
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Detail Perangkat
             </legend>
-            <label className="block text-sm text-slate-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Nama Perangkat
               <input
                 type="text"
@@ -212,7 +212,7 @@ export default function ServiceFormModal({
                 className={`${INPUT_CLASS} mt-1.5`}
               />
             </label>
-            <label className="block text-sm text-slate-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Serial Number (opsional)
               <input
                 type="text"
@@ -221,7 +221,7 @@ export default function ServiceFormModal({
                 className={`${INPUT_CLASS} mt-1.5`}
               />
             </label>
-            <label className="block text-sm text-slate-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Keluhan / Masalah
               <textarea
                 required
@@ -234,7 +234,7 @@ export default function ServiceFormModal({
           </fieldset>
 
           <fieldset className="space-y-2">
-            <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Kelengkapan Unit Diterima
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -244,10 +244,10 @@ export default function ServiceFormModal({
                 return (
                   <label
                     key={item}
-                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold cursor-pointer transition ${
                       checked
-                        ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-100"
-                        : "border-slate-700 text-slate-400"
+                        ? "border-indigo-300 bg-indigo-50 text-indigo-900"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     <input
@@ -255,7 +255,7 @@ export default function ServiceFormModal({
                       checked={checked}
                       disabled={locked}
                       onChange={() => toggleAccessory(item)}
-                      className="rounded border-slate-600 bg-slate-950 text-cyan-500"
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                     />
                     {SERVICE_ACCESSORY_LABEL[item]}
                   </label>
@@ -265,11 +265,11 @@ export default function ServiceFormModal({
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Penanganan
             </legend>
             <div
-              className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-1"
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
               role="group"
               aria-label="Tipe penanganan servis"
             >
@@ -277,10 +277,10 @@ export default function ServiceFormModal({
                 type="button"
                 onClick={() => setHandlingType("INTERNAL")}
                 aria-pressed={handlingType === "INTERNAL"}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   handlingType === "INTERNAL"
-                    ? "bg-cyan-600 text-white"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-700 hover:bg-white hover:text-slate-900"
                 }`}
               >
                 Internal
@@ -289,10 +289,10 @@ export default function ServiceFormModal({
                 type="button"
                 onClick={() => setHandlingType("PARTNER")}
                 aria-pressed={handlingType === "PARTNER"}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
                   handlingType === "PARTNER"
-                    ? "bg-cyan-600 text-white"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-700 hover:bg-white hover:text-slate-900"
                 }`}
               >
                 Kirim ke Toko Rekan
@@ -300,7 +300,7 @@ export default function ServiceFormModal({
             </div>
 
             {handlingType === "PARTNER" && (
-              <label className="block text-sm text-slate-400">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 Mitra Rekan
                 <select
                   required
@@ -323,7 +323,7 @@ export default function ServiceFormModal({
           </fieldset>
 
           {!isComplaint && (
-            <label className="block text-sm text-slate-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
               Estimasi Biaya Pelanggan (opsional)
               <input
                 type="text"
@@ -336,22 +336,22 @@ export default function ServiceFormModal({
             </label>
           )}
 
-          <label className="block text-sm text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Estimasi Tanggal Selesai (opsional)
             <input
               type="date"
               value={estimatedCompletionDate}
               onChange={(e) => setEstimatedCompletionDate(e.target.value)}
-              className={`${INPUT_CLASS} mt-1.5 [color-scheme:dark]`}
+              className={`${INPUT_CLASS} mt-1.5`}
             />
           </label>
         </div>
 
-        <div className="flex gap-3 border-t border-slate-800 px-5 py-4">
+        <div className="flex gap-3 border-t border-slate-200 bg-slate-50/80 px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-slate-700 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+            className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
           >
             Batal
           </button>
@@ -360,7 +360,7 @@ export default function ServiceFormModal({
             disabled={
               isSaving || (handlingType === "PARTNER" && partners.length === 0)
             }
-            className="flex-1 rounded-xl bg-cyan-600 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSaving ? "Menyimpan…" : "Simpan Servis"}
           </button>

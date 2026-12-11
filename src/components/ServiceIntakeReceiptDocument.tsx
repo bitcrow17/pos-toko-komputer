@@ -1,7 +1,10 @@
 "use client";
 
 import { useStoreSettings } from "@/src/context/StoreSettingsContext";
-import { formatServiceAccessoriesLabel } from "@/lib/service";
+import {
+  formatServiceAccessoriesLabel,
+  isWarrantyComplaint,
+} from "@/lib/service";
 import type { ServiceTicket } from "@/types/service";
 import type { ReceiptLayout } from "./ReceiptPrintBar";
 
@@ -183,13 +186,15 @@ export default function ServiceIntakeReceiptDocument({
           </div>
         )}
 
-        {ticket.isComplaint && ticket.originalTicketNo && (
+        {ticket.isComplaint && (ticket.originalTicketNo || ticket.legacyReferenceNo) && (
           <div className="mt-2 rounded border border-red-300 bg-red-50 px-2 py-1.5">
             <p className={`font-semibold text-red-800 ${textTiny}`}>
-              Referensi tiket lama: {ticket.originalTicketNo}
+              Referensi tiket/nota lama: {ticket.originalTicketNo || ticket.legacyReferenceNo}
             </p>
             <p className={`text-red-700 ${textTiny}`}>
-              Unit garansi ulang — tanpa ongkos ganda.
+              {isWarrantyComplaint(ticket)
+                ? "Unit garansi ulang — tanpa ongkos ganda."
+                : "Komplain berbayar / kasus baru."}
             </p>
           </div>
         )}
@@ -202,7 +207,7 @@ export default function ServiceIntakeReceiptDocument({
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Estimasi Biaya</span>
             <span className="receipt-total font-extrabold">
-              {ticket.isComplaint
+              {isWarrantyComplaint(ticket)
                 ? "Rp 0 (Garansi)"
                 : ticket.customerFee > 0
                   ? formatRupiah(ticket.customerFee)

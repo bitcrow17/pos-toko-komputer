@@ -487,7 +487,7 @@ export default function DebtPage() {
                 />
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"
+                  className="absolute left-3 top-2.5 h-4 w-4 text-slate-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -542,7 +542,7 @@ export default function DebtPage() {
                 <tbody className={TABLE_BODY_CLASS}>
                   {filteredDebts.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
+                      <td colSpan={7} className="px-4 py-12 text-center text-sm font-medium text-slate-600">
                         {searchQuery || statusFilter !== "ALL" || selectedCustomer !== "ALL"
                           ? "Tidak ada data utang yang cocok dengan filter pencarian."
                           : "Belum ada catatan utang pelanggan. Utang otomatis tercatat saat kasir memilih metode TEMPO / KREDIT."}
@@ -567,7 +567,7 @@ export default function DebtPage() {
                             <p className="font-mono text-xs font-bold text-indigo-700">
                               {debt.transactionId}
                             </p>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] font-medium text-slate-600">
                               {formatTimestamp(debt.createdAt)}
                             </p>
                             {transactionById.has(debt.transactionId) && (
@@ -598,7 +598,7 @@ export default function DebtPage() {
                             <p className="text-xs text-slate-500">
                               {formatRupiah(debt.totalAmount)}
                             </p>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] font-medium text-slate-600">
                               Terbayar: {formatRupiah(debt.paidAmount)}
                             </p>
                           </td>
@@ -683,7 +683,7 @@ export default function DebtPage() {
               <button
                 type="button"
                 onClick={() => setPayModalDebt(null)}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-500 hover:text-slate-700"
               >
                 ✕
               </button>
@@ -791,7 +791,7 @@ export default function DebtPage() {
               <button
                 type="button"
                 onClick={() => setItemsModalDebt(null)}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-500 hover:text-slate-700"
               >
                 ✕
               </button>
@@ -885,7 +885,7 @@ export default function DebtPage() {
               <button
                 type="button"
                 onClick={() => setManualDebtModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition"
                 aria-label="Tutup form utang"
               >
                 ✕

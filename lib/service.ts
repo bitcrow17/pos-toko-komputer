@@ -40,6 +40,17 @@ export function computeServiceNetProfit(
   return customerFee - partnerFee - (sparepartCost || 0);
 }
 
+/**
+ * Mengembalikan true jika tiket adalah komplain garansi gratis (Rp 0).
+ * Tiket komplain dengan warrantyStatus === "paid" (Kasus Baru / Berbayar) mengembalikan false.
+ */
+export function isWarrantyComplaint(
+  ticket: Pick<ServiceTicket, "isComplaint" | "warrantyStatus">,
+): boolean {
+  if (!ticket.isComplaint) return false;
+  return ticket.warrantyStatus !== "paid";
+}
+
 export function parseServiceAccessories(raw: unknown): ServiceAccessory[] {
   if (!raw) return [];
 
@@ -131,9 +142,6 @@ export function validateServiceInput(input: ServiceTicketInput): string | null {
   ) {
     return "Biaya sparepart harus angka ≥ 0.";
   }
-  if (input.isComplaint && !input.originalTicketNo?.trim()) {
-    return "Nomor tiket / nota servis sebelumnya wajib diisi untuk unit komplain.";
-  }
   return null;
 }
 
@@ -164,8 +172,14 @@ export function buildServiceFromInput(
   const now = new Date().toISOString();
   const isPartner = input.handlingType === "PARTNER";
   const isComplaint = Boolean(input.isComplaint);
+  const warrantyStatus = isComplaint
+    ? (input.warrantyStatus ?? "warranty")
+    : "non_warranty";
   const sparepartCost = input.sparepartCost ?? 0;
-  const customerFee = isComplaint ? 0 : input.customerFee;
+  // Jika komplain berstatus garansi, biaya customer selalu 0 (gratis).
+  // Jika komplain berbayar / servis reguler, gunakan biaya input.
+  const customerFee =
+    isComplaint && warrantyStatus === "warranty" ? 0 : input.customerFee;
   const partnerFee = input.partnerFee;
   const estimatedCompletionDate = input.estimatedCompletionDate?.trim() || undefined;
 
@@ -184,8 +198,11 @@ export function buildServiceFromInput(
     partnerFee,
     customerFee,
     isComplaint,
+    parentServiceId: isComplaint ? input.parentServiceId?.trim() || undefined : undefined,
+    legacyReferenceNo: isComplaint ? input.legacyReferenceNo?.trim() || undefined : undefined,
+    warrantyStatus,
     originalTicketNo: isComplaint
-      ? input.originalTicketNo?.trim()
+      ? input.originalTicketNo?.trim() || input.legacyReferenceNo?.trim() || undefined
       : undefined,
     accessories: normalizeServiceAccessories(input.accessories),
     estimatedCompletionDate,
@@ -262,8 +279,14 @@ export const SERVICE_KASIR_STATUS_BADGE: Record<ServiceKasirStatus, string> = {
 
 export function getComplaintWarning(ticket: ServiceTicket): string | null {
   if (!ticket.isComplaint) return null;
-  const ref = ticket.originalTicketNo?.trim() || "—";
-  return `Unit ini adalah garansi ulang dari Tiket #${ref}. Pastikan tidak ada klaim ongkos ganda!`;
+  const ref =
+    ticket.originalTicketNo?.trim() ||
+    ticket.legacyReferenceNo?.trim() ||
+    "Nota Manual";
+  if (ticket.warrantyStatus === "paid") {
+    return `Komplain Berbayar / Kasus Baru (Rujukan: ${ref}).`;
+  }
+  return `Unit ini adalah garansi ulang (Rujukan: ${ref}). Pastikan tidak ada klaim ongkos ganda!`;
 }
 
 export const SERVICE_STATUS_ORDER: ServiceStatus[] = [

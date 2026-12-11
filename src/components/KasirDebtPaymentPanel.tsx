@@ -186,7 +186,7 @@ export default function KasirDebtPaymentPanel({
             </p>
           </div>
 
-          <label className="block text-sm text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Cari / Pilih Pelanggan
             <input
               type="search"
@@ -203,13 +203,13 @@ export default function KasirDebtPaymentPanel({
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             {filteredDebtors.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">
+              <p className="px-4 py-10 text-center text-sm font-medium text-slate-600">
                 {openDebts.length === 0
                   ? "Tidak ada pelanggan dengan utang belum lunas."
                   : "Tidak ada pelanggan yang cocok dengan pencarian."}
               </p>
             ) : (
-              <ul className="max-h-56 divide-y divide-slate-800 overflow-y-auto">
+              <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
                 {filteredDebtors.map((customer) => {
                   const active = customer.id === selectedCustomerId;
                   const remaining = sumOutstandingDebt(
@@ -227,14 +227,14 @@ export default function KasirDebtPaymentPanel({
                         }`}
                       >
                         <span>
-                          <span className="block text-sm font-medium text-slate-100">
+                          <span className="block text-sm font-bold text-slate-900">
                             {customer.name}
                           </span>
-                          <span className="block text-xs text-slate-500">
+                          <span className="block text-xs font-medium text-slate-600">
                             {customer.phone}
                           </span>
                         </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-amber-300">
+                        <span className="shrink-0 text-sm font-bold tabular-nums text-amber-700">
                           {formatRupiah(remaining)}
                         </span>
                       </button>
@@ -246,24 +246,24 @@ export default function KasirDebtPaymentPanel({
           </div>
 
           {selectedCustomer && (
-            <article className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-200/80">
+            <article className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
                 Ringkasan Utang
               </p>
-              <p className="mt-1 text-lg font-semibold text-white">
+              <p className="mt-1 text-lg font-bold text-slate-900">
                 {selectedCustomer.name}
               </p>
-              <p className="text-sm text-slate-400">{selectedCustomer.phone}</p>
-              <p className="mt-3 text-sm text-slate-400">
+              <p className="text-xs font-medium text-slate-600">{selectedCustomer.phone}</p>
+              <p className="mt-3 text-sm font-medium text-slate-700">
                 Total Sisa Utang{" "}
-                <span className="ml-1 text-xl font-semibold tabular-nums text-amber-300">
+                <span className="ml-1 text-xl font-black tabular-nums text-amber-800">
                   {formatRupiah(totalRemaining)}
                 </span>
               </p>
 
-              <div className="mt-4 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/60">
+              <div className="mt-4 overflow-hidden rounded-xl border border-amber-200 bg-white">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-800 text-xs uppercase text-slate-500">
+                  <thead className="border-b border-amber-100 bg-amber-50/50 text-xs font-bold uppercase tracking-wider text-slate-700">
                     <tr>
                       <th className="px-3 py-2">Tanggal</th>
                       <th className="px-3 py-2">Nota</th>
@@ -275,18 +275,18 @@ export default function KasirDebtPaymentPanel({
                     {customerOpenDebts.map((debt) => (
                       <tr
                         key={debt.id}
-                        className="border-b border-slate-800/80"
+                        className="border-b border-slate-100"
                       >
-                        <td className="px-3 py-2 text-slate-300">
+                        <td className="px-3 py-2 font-medium text-slate-700">
                           {formatDate(debt.createdAt)}
                         </td>
-                        <td className="px-3 py-2 font-mono text-xs text-slate-400">
+                        <td className="px-3 py-2 font-mono text-xs font-bold text-indigo-700">
                           {debt.transactionId}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums text-slate-300">
+                        <td className="px-3 py-2 text-right tabular-nums font-semibold text-slate-700">
                           {formatRupiah(debt.totalAmount)}
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums font-medium text-amber-300">
+                        <td className="px-3 py-2 text-right tabular-nums font-bold text-amber-700">
                           {formatRupiah(debt.remainingAmount)}
                         </td>
                       </tr>
@@ -299,22 +299,22 @@ export default function KasirDebtPaymentPanel({
         </section>
 
         <aside className="sticky top-4 self-start rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
             Formulir Pembayaran
           </h3>
 
           {!selectedCustomer ? (
-            <p className="mt-6 text-sm text-slate-500">
+            <p className="mt-6 text-sm font-medium text-slate-600">
               Pilih pelanggan di sebelah kiri untuk mulai menerima pembayaran.
             </p>
           ) : (
             <div className="mt-4 space-y-4">
-              <label className="block text-xs text-slate-400">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 Nominal Pembayaran *
                 <input
                   type="text"
                   inputMode="numeric"
-                  className={`${inputClass} mt-1.5 tabular-nums`}
+                  className={`${inputClass} mt-1.5 tabular-nums font-bold text-slate-900`}
                   value={paymentAmountInput}
                   onChange={(e) => setPaymentAmountInput(e.target.value)}
                   placeholder="0"
@@ -327,7 +327,7 @@ export default function KasirDebtPaymentPanel({
                   onClick={() =>
                     setPaymentAmountInput(String(totalRemaining))
                   }
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
                 >
                   Lunas Total
                 </button>
@@ -337,7 +337,7 @@ export default function KasirDebtPaymentPanel({
                     type="button"
                     disabled={amount > totalRemaining}
                     onClick={() => setPaymentAmountInput(String(amount))}
-                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-cyan-500/50 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {formatRupiah(amount)}
                   </button>
@@ -345,11 +345,11 @@ export default function KasirDebtPaymentPanel({
               </div>
 
               <fieldset>
-                <legend className="mb-1.5 text-xs text-slate-400">
+                <legend className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                   Metode Pembayaran *
                 </legend>
                 <div
-                  className="inline-flex flex-wrap rounded-xl border border-slate-700 bg-slate-950 p-1"
+                  className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-100 p-1"
                   role="group"
                 >
                   {(
@@ -366,10 +366,10 @@ export default function KasirDebtPaymentPanel({
                         type="button"
                         onClick={() => setPaymentMethod(option.value)}
                         aria-pressed={active}
-                        className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                        className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
                           active
-                            ? "bg-cyan-600 text-white"
-                            : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                            ? "bg-indigo-600 text-white shadow-xs"
+                            : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/60"
                         }`}
                       >
                         {option.label}
@@ -379,7 +379,7 @@ export default function KasirDebtPaymentPanel({
                 </div>
               </fieldset>
 
-              <label className="block text-xs text-slate-400">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 Catatan / Keterangan (opsional)
                 <input
                   type="text"
@@ -391,16 +391,16 @@ export default function KasirDebtPaymentPanel({
               </label>
 
               {paymentAmount > totalRemaining && (
-                <p className="text-xs text-red-300" role="alert">
+                <p className="text-xs font-semibold text-red-600" role="alert">
                   Nominal melebihi sisa utang (
                   {formatRupiah(totalRemaining)}).
                 </p>
               )}
 
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs text-slate-400">
-                <div className="flex justify-between">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-700">
+                <div className="flex justify-between items-center">
                   <span>Sisa setelah bayar</span>
-                  <span className="font-semibold tabular-nums text-amber-200">
+                  <span className="text-sm font-bold tabular-nums text-amber-800">
                     {formatRupiah(
                       Math.max(0, totalRemaining - Math.max(0, paymentAmount)),
                     )}

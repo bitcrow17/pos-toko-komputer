@@ -130,10 +130,10 @@ export default function AdminSettingsPage() {
         <section className={`${CARD_CLASS} p-6`}>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-800">
+              <h2 className="text-lg font-bold text-slate-900">
                 Profil Toko
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm font-medium text-slate-600">
                 Data identitas toko yang tercetak pada struk dan tanda terima
                 servis.
               </p>
@@ -166,7 +166,7 @@ export default function AdminSettingsPage() {
             >
               {/* Logo */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
                   Logo Toko
                 </label>
                 <div className="flex items-start gap-4">
@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="h-6 w-6"
@@ -212,14 +212,14 @@ export default function AdminSettingsPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleLogoChange}
-                      className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                      className="block w-full text-sm font-medium text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
                     />
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-[11px] font-medium text-slate-600">
                       PNG, JPG, SVG — maks. 750 KB. Logo tampil di header
                       semua struk.
                     </p>
                     {logoError && (
-                      <p className="mt-1 text-xs font-medium text-red-600">
+                      <p className="mt-1 text-xs font-semibold text-red-600">
                         {logoError}
                       </p>
                     )}
@@ -231,7 +231,7 @@ export default function AdminSettingsPage() {
               <div>
                 <label
                   htmlFor="store-name"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
                   Nama Toko
                 </label>
@@ -242,7 +242,7 @@ export default function AdminSettingsPage() {
                   required
                   value={form.name}
                   onChange={handleChange}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                   placeholder="Contoh: Toko Komputer Maju"
                 />
               </div>
@@ -251,7 +251,7 @@ export default function AdminSettingsPage() {
               <div>
                 <label
                   htmlFor="store-address"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
                   Alamat
                 </label>
@@ -261,7 +261,7 @@ export default function AdminSettingsPage() {
                   rows={2}
                   value={form.address}
                   onChange={handleChange}
-                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                   placeholder="Jl. Contoh No. 1, Kota"
                 />
               </div>
@@ -271,7 +271,7 @@ export default function AdminSettingsPage() {
                 <div>
                   <label
                     htmlFor="store-phone"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                    className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700"
                   >
                     Telepon
                   </label>
@@ -281,14 +281,14 @@ export default function AdminSettingsPage() {
                     type="tel"
                     value={form.phoneNumber}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                     placeholder="021-1234567"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="store-wa"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                    className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700"
                   >
                     WhatsApp
                   </label>
@@ -298,7 +298,7 @@ export default function AdminSettingsPage() {
                     type="tel"
                     value={form.whatsapp}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                     placeholder="0812-3456-7890"
                   />
                 </div>
@@ -315,14 +315,14 @@ export default function AdminSettingsPage() {
                 <button
                   type="button"
                   onClick={cancelEdit}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="ml-auto text-xs font-medium text-red-500 transition hover:text-red-700"
+                  className="ml-auto text-xs font-semibold text-red-600 transition hover:text-red-700"
                 >
                   Reset ke Bawaan
                 </button>
@@ -334,7 +334,7 @@ export default function AdminSettingsPage() {
               {/* Logo preview */}
               {settings.logoDataUrl && (
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-slate-700">
                     Logo Toko
                   </dt>
                   <dd className="mt-1">
@@ -348,35 +348,35 @@ export default function AdminSettingsPage() {
                 </div>
               )}
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <dt className="text-xs font-bold uppercase tracking-wide text-slate-700">
                   Nama Toko
                 </dt>
-                <dd className="mt-1 text-base font-medium text-slate-800">
+                <dd className="mt-1 text-base font-bold text-slate-900">
                   {settings.name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <dt className="text-xs font-bold uppercase tracking-wide text-slate-700">
                   Alamat
                 </dt>
-                <dd className="mt-1 text-sm text-slate-700">
+                <dd className="mt-1 text-sm font-medium text-slate-800">
                   {settings.address}
                 </dd>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-slate-700">
                     Telepon
                   </dt>
-                  <dd className="mt-1 text-sm text-slate-700">
+                  <dd className="mt-1 text-sm font-medium text-slate-800">
                     {settings.phoneNumber}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-xs font-bold uppercase tracking-wide text-slate-700">
                     WhatsApp
                   </dt>
-                  <dd className="mt-1 text-sm text-slate-700">
+                  <dd className="mt-1 text-sm font-medium text-slate-800">
                     {settings.whatsapp}
                   </dd>
                 </div>
@@ -387,17 +387,17 @@ export default function AdminSettingsPage() {
 
         {/* ── Akun Aktif ───────────────────────────────────────── */}
         <section className={`${CARD_CLASS} p-6`}>
-          <h2 className="text-lg font-semibold text-slate-800">Akun Aktif</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-lg font-bold text-slate-900">Akun Aktif</h2>
+          <p className="mt-1 text-sm font-medium text-slate-600">
             Pengguna yang sedang login ke sistem.
           </p>
 
           {currentUser ? (
             <div className={`${STAT_CARD} mt-6`}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
                 Username
               </p>
-              <p className="mt-1 text-xl font-bold capitalize text-slate-800">
+              <p className="mt-1 text-xl font-bold capitalize text-slate-900">
                 {currentUser.username}
               </p>
               <p className="mt-3 inline-flex rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold capitalize text-indigo-700">
@@ -405,12 +405,12 @@ export default function AdminSettingsPage() {
               </p>
             </div>
           ) : (
-            <p className="mt-6 text-sm text-slate-500">Tidak ada sesi aktif.</p>
+            <p className="mt-6 text-sm font-medium text-slate-600">Tidak ada sesi aktif.</p>
           )}
 
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-            <p className="font-semibold text-slate-700">Akun uji coba</p>
-            <ul className="mt-2 space-y-1 text-xs">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            <p className="font-bold text-slate-800">Akun uji coba</p>
+            <ul className="mt-2 space-y-1 text-xs font-medium text-slate-600">
               <li>Admin — admin / admin123</li>
               <li>Kasir — kasir / kasir123</li>
             </ul>
@@ -419,16 +419,16 @@ export default function AdminSettingsPage() {
 
         {/* ── Portal Mitra ──────────────────────────────────────── */}
         <section className={`${CARD_CLASS} p-6 lg:col-span-2`}>
-          <h2 className="text-lg font-semibold text-slate-800">
+          <h2 className="text-lg font-bold text-slate-900">
             Portal Mitra Servis
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm font-medium text-slate-600">
             Tautan terisolasi untuk mitra rekan — hanya menampilkan tiket servis
             yang ditugaskan ke mitra masing-masing.
           </p>
 
           {partners.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-sm font-medium text-slate-600">
               Belum ada mitra terdaftar. Tambahkan mitra di menu Manajemen
               Servis.
             </p>
@@ -439,11 +439,11 @@ export default function AdminSettingsPage() {
                   key={partner.id}
                   className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                 >
-                  <p className="font-medium text-slate-800">{partner.name}</p>
-                  <p className="text-xs text-slate-500">{partner.phone}</p>
+                  <p className="font-bold text-slate-900">{partner.name}</p>
+                  <p className="text-xs font-medium text-slate-600">{partner.phone}</p>
                   <Link
                     href={`/partner/services?partnerId=${partner.id}`}
-                    className={`${BTN_SECONDARY} mt-3 w-full text-xs`}
+                    className={`${BTN_SECONDARY} mt-3 w-full text-xs font-bold`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

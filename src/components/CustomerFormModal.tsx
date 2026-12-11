@@ -104,20 +104,20 @@ export default function CustomerFormModal({
       />
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
       >
         <h2
           id="customer-form-title"
-          className="text-lg font-semibold text-white"
+          className="text-lg font-bold text-slate-900"
         >
           {title}
         </h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm font-medium text-slate-600">
           Data pelanggan tersimpan di master data dan bisa dipakai di Kasir.
         </p>
 
         <div className="mt-4 space-y-3">
-          <label className="block text-xs text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Nama Pelanggan / Perusahaan *
             <input
               type="text"
@@ -130,7 +130,7 @@ export default function CustomerFormModal({
             />
           </label>
 
-          <label className="block text-xs text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Nomor HP *
             <input
               type="tel"
@@ -144,7 +144,7 @@ export default function CustomerFormModal({
             />
           </label>
 
-          <label className="block text-xs text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Alamat
             <textarea
               className={`${INPUT_CLASS} min-h-[4.5rem] resize-y`}
@@ -158,8 +158,8 @@ export default function CustomerFormModal({
           </label>
 
           <fieldset>
-            <legend className="text-xs text-slate-400">Tipe Pelanggan *</legend>
-            <div className="mt-1.5 inline-flex flex-wrap rounded-xl border border-slate-700 bg-slate-950 p-1">
+            <legend className="text-xs font-bold uppercase tracking-wider text-slate-700">Tipe Pelanggan *</legend>
+            <div className="mt-1.5 inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-100 p-1">
               {(["REGULAR", "CORPORATE"] as const).map((type) => {
                 const active = form.type === type;
                 return (
@@ -168,10 +168,10 @@ export default function CustomerFormModal({
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, type }))}
                     aria-pressed={active}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
                       active
-                        ? "bg-cyan-600 text-white"
-                        : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "text-slate-700 hover:bg-white hover:text-slate-900"
                     }`}
                   >
                     {CUSTOMER_TYPE_LABEL[type]}
@@ -181,7 +181,7 @@ export default function CustomerFormModal({
             </div>
           </fieldset>
 
-          <label className="block text-xs text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Limit Utang (Rp)
             <input
               type="text"
@@ -197,7 +197,7 @@ export default function CustomerFormModal({
         </div>
 
         {error && (
-          <p className="mt-3 text-sm text-red-300" role="alert">
+          <p className="mt-3 text-sm font-semibold text-red-600" role="alert">
             {error}
           </p>
         )}
@@ -206,14 +206,14 @@ export default function CustomerFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-700 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+            className="rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 shadow-sm"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-xl bg-cyan-600 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Menyimpan…" : submitLabel}
           </button>

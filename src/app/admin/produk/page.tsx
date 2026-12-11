@@ -162,7 +162,7 @@ function SortIndicator({
 }) {
   if (!active) {
     return (
-      <span className="ml-1 inline-block text-[10px] text-slate-300" aria-hidden>
+      <span className="ml-1 inline-block text-[10px] font-bold text-slate-500" aria-hidden>
         ↕
       </span>
     );
@@ -824,7 +824,7 @@ export default function AdminProdukPage() {
           >
             {stats.lowStockCount.toLocaleString("id-ID")}
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs font-medium text-slate-600">
             Stok ≤ {LOW_STOCK_THRESHOLD} unit · Klik untuk filter
           </p>
         </button>
@@ -834,7 +834,7 @@ export default function AdminProdukPage() {
         <div className="border-b border-slate-200 px-6 py-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-              <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 type="search"
                 value={searchQuery}
@@ -866,7 +866,7 @@ export default function AdminProdukPage() {
             </label>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs font-semibold text-slate-600">
               Menampilkan {displayProducts.length.toLocaleString("id-ID")} dari{" "}
               {products.length.toLocaleString("id-ID")} produk
             </p>
@@ -1013,11 +1013,11 @@ export default function AdminProdukPage() {
                         {product.name}
                       </div>
                       {product.barcode ? (
-                        <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                        <div className="mt-0.5 font-mono text-[11px] font-semibold text-slate-600">
                           {product.barcode}
                         </div>
                       ) : (
-                        <div className="mt-0.5 text-[11px] italic text-slate-300">
+                        <div className="mt-0.5 text-[11px] italic font-medium text-slate-500">
                           Tanpa barcode
                         </div>
                       )}
@@ -1046,7 +1046,7 @@ export default function AdminProdukPage() {
                           onClick={() => setLabelModalProduct(product)}
                           title="Cetak label barcode stiker"
                           aria-label={`Cetak label barcode ${product.name}`}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-cyan-50 hover:text-cyan-600"
+                          className="rounded-lg p-2 text-slate-600 transition hover:bg-cyan-50 hover:text-cyan-600"
                         >
                           <IconBarcode className="h-4 w-4" />
                         </button>
@@ -1055,7 +1055,7 @@ export default function AdminProdukPage() {
                           onClick={() => startEdit(product)}
                           title="Edit produk"
                           aria-label={`Edit ${product.name}`}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+                          className="rounded-lg p-2 text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
                         >
                           <IconPencil className="h-4 w-4" />
                         </button>
@@ -1064,7 +1064,7 @@ export default function AdminProdukPage() {
                           onClick={() => handleDeleteProduct(product.id)}
                           title="Hapus produk"
                           aria-label={`Hapus ${product.name}`}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg p-2 text-slate-600 transition hover:bg-red-50 hover:text-red-600"
                         >
                           <IconTrash className="h-4 w-4" />
                         </button>
@@ -1168,7 +1168,7 @@ export default function AdminProdukPage() {
               <button
                 type="button"
                 onClick={closeFormModal}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Tutup"
               >
                 <IconClose className="h-5 w-5" />
@@ -1273,7 +1273,7 @@ export default function AdminProdukPage() {
                     </button>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs font-medium text-slate-600">
                   Gunakan kamera HP atau scanner fisik untuk membaca barcode produk. Klik &quot;Generate Barcode&quot; jika produk belum memiliki barcode fisik.
                 </p>
               </div>

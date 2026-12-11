@@ -6,7 +6,7 @@ import {
   SERVICE_STATUS_ORDER,
 } from "@/lib/service";
 import { INPUT_CLASS } from "@/lib/ui-classes";
-import type { ServiceStatus, ServiceTicket } from "@/types/service";
+import type { ServiceStatus, ServiceTicket, WarrantyStatus } from "@/types/service";
 
 interface ServiceTicketEditModalProps {
   open: boolean;
@@ -18,6 +18,8 @@ interface ServiceTicketEditModalProps {
     status: ServiceStatus;
     isComplaint: boolean;
     originalTicketNo?: string;
+    legacyReferenceNo?: string;
+    warrantyStatus?: WarrantyStatus;
   }) => void | Promise<void>;
 }
 
@@ -32,6 +34,8 @@ export default function ServiceTicketEditModal({
   const [status, setStatus] = useState<ServiceStatus>("QUEUED");
   const [isComplaint, setIsComplaint] = useState(false);
   const [originalTicketNo, setOriginalTicketNo] = useState("");
+  const [legacyReferenceNo, setLegacyReferenceNo] = useState("");
+  const [warrantyStatus, setWarrantyStatus] = useState<WarrantyStatus>("warranty");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -42,6 +46,8 @@ export default function ServiceTicketEditModal({
     setStatus(ticket.status);
     setIsComplaint(ticket.isComplaint || ticket.status === "COMPLAINT");
     setOriginalTicketNo(ticket.originalTicketNo ?? "");
+    setLegacyReferenceNo(ticket.legacyReferenceNo ?? "");
+    setWarrantyStatus(ticket.warrantyStatus ?? "warranty");
     setError(null);
     setIsSaving(false);
   }, [open, ticket]);
@@ -68,6 +74,10 @@ export default function ServiceTicketEditModal({
         originalTicketNo: isComplaint
           ? originalTicketNo.trim() || ticket.ticketNo
           : undefined,
+        legacyReferenceNo: isComplaint
+          ? legacyReferenceNo.trim() || undefined
+          : undefined,
+        warrantyStatus: isComplaint ? warrantyStatus : "non_warranty",
       });
       onClose();
     } catch (err) {
@@ -95,14 +105,14 @@ export default function ServiceTicketEditModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
       >
-        <div className="border-b border-slate-800 px-5 py-4">
-          <h2 id="service-edit-title" className="text-lg font-semibold text-white">
+        <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-4">
+          <h2 id="service-edit-title" className="text-lg font-bold text-slate-900">
             Update Catatan & Status
           </h2>
-          <p className="mt-1 font-mono text-sm text-cyan-300">{ticket.ticketNo}</p>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-1 font-mono text-sm font-bold text-indigo-700">{ticket.ticketNo}</p>
+          <p className="mt-0.5 text-xs font-medium text-slate-600">
             Catatan kerusakan dan pengerjaan bisa diubah kapan saja, termasuk
             catatan mitra.
           </p>
@@ -110,12 +120,12 @@ export default function ServiceTicketEditModal({
 
         <div className="space-y-4 px-5 py-4">
           {error && (
-            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
               {error}
             </p>
           )}
 
-          <label className="block text-sm text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Status Pengerjaan
             <select
               value={status}
@@ -134,7 +144,7 @@ export default function ServiceTicketEditModal({
             </select>
           </label>
 
-          <label className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 px-3 py-3 text-sm text-slate-200">
+          <label className="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm">
             <input
               type="checkbox"
               checked={isComplaint}
@@ -143,13 +153,13 @@ export default function ServiceTicketEditModal({
                 setIsComplaint(checked);
                 if (checked && status !== "CANCELLED") setStatus("COMPLAINT");
               }}
-              className="mt-0.5 rounded border-slate-600 bg-slate-950 text-red-500"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
             />
             <span>
-              <span className="font-semibold text-red-300">
+              <span className="font-bold text-red-900">
                 Komplain / Retur Barang
               </span>
-              <span className="mt-0.5 block text-xs text-slate-400">
+              <span className="mt-0.5 block text-xs font-medium text-red-800">
                 Bisa dicatat langsung tanpa menunggu status selesai. Untuk
                 mitra, status partner otomatis menjadi retur komplain.
               </span>
@@ -157,19 +167,85 @@ export default function ServiceTicketEditModal({
           </label>
 
           {isComplaint && (
-            <label className="block text-sm text-slate-400">
-              Nomor Tiket / Nota Servis Sebelumnya
-              <input
-                type="text"
-                value={originalTicketNo}
-                onChange={(e) => setOriginalTicketNo(e.target.value)}
-                placeholder={`Kosongkan jika komplain pada ${ticket.ticketNo}`}
-                className={`${INPUT_CLASS} mt-1.5`}
-              />
-            </label>
+            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50/60 p-3.5">
+              <div className="flex items-center gap-2">
+                <span className="rounded bg-red-700 text-white px-2 py-0.5 text-[10px] font-bold">
+                  INFO RUJUKAN KOMPLAIN
+                </span>
+                {warrantyStatus === "paid" ? (
+                  <span className="rounded bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.2 text-[10px] font-bold">
+                    Kasus Baru (Berbayar)
+                  </span>
+                ) : (
+                  <span className="rounded bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.2 text-[10px] font-bold">
+                    Garansi (Rp 0)
+                  </span>
+                )}
+              </div>
+
+              {ticket.parentServiceId && (
+                <p className="text-xs font-bold text-red-900">
+                  ID Tiket Database Asal: <span className="font-mono">{ticket.parentServiceId}</span>
+                </p>
+              )}
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Nomor Tiket Servis Asal
+                  <input
+                    type="text"
+                    value={originalTicketNo}
+                    onChange={(e) => setOriginalTicketNo(e.target.value)}
+                    placeholder={`e.g. ${ticket.ticketNo}`}
+                    className={`${INPUT_CLASS} mt-1`}
+                  />
+                </label>
+
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  No. Nota Fisik Lama / Manual
+                  <input
+                    type="text"
+                    value={legacyReferenceNo}
+                    onChange={(e) => setLegacyReferenceNo(e.target.value)}
+                    placeholder="e.g. Nota #1024 manual"
+                    className={`${INPUT_CLASS} mt-1`}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Status Garansi Komplain
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWarrantyStatus("warranty")}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      warrantyStatus === "warranty"
+                        ? "bg-emerald-600 text-white"
+                        : "border border-slate-300 bg-white text-slate-700"
+                    }`}
+                  >
+                    Garansi (Rp 0)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWarrantyStatus("paid")}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      warrantyStatus === "paid"
+                        ? "bg-amber-600 text-white"
+                        : "border border-slate-300 bg-white text-slate-700"
+                    }`}
+                  >
+                    Kasus Baru (Berbayar)
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
-          <label className="block text-sm text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Catatan Kerusakan / Keluhan
             <textarea
               required
@@ -180,7 +256,7 @@ export default function ServiceTicketEditModal({
             />
           </label>
 
-          <label className="block text-sm text-slate-400">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
             Catatan Pengerjaan (Teknisi / Mitra)
             <textarea
               rows={4}
@@ -192,18 +268,18 @@ export default function ServiceTicketEditModal({
           </label>
         </div>
 
-        <div className="flex gap-3 border-t border-slate-800 px-5 py-4">
+        <div className="flex gap-3 border-t border-slate-200 bg-slate-50/80 px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-slate-700 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+            className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="flex-1 rounded-xl bg-cyan-600 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500 disabled:opacity-60"
+            className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 shadow-sm disabled:opacity-60"
           >
             {isSaving ? "Menyimpan…" : "Simpan Perubahan"}
           </button>

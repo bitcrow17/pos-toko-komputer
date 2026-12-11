@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   HANDLING_TYPE_LABEL,
   getComplaintWarning,
+  isWarrantyComplaint,
   PARTNER_STATUS_BADGE,
   PARTNER_STATUS_LABEL,
   SERVICE_STATUS_BADGE,
@@ -26,6 +27,7 @@ import ComplaintBadge from "@/src/components/ui/ComplaintBadge";
 import PageHeader from "@/src/components/ui/PageHeader";
 import PartnerFormModal from "@/src/components/PartnerFormModal";
 import ServiceFormModal from "@/src/components/ServiceFormModal";
+import ServiceComplaintModal from "@/src/components/ServiceComplaintModal";
 import ServiceIntakeReceiptModal from "@/src/components/ServiceIntakeReceiptModal";
 import ServiceManifestModal from "@/src/components/ServiceManifestModal";
 import { useApp } from "@/src/context/AppContext";
@@ -94,8 +96,10 @@ export default function AdminServicesPage() {
     "ALL",
   );
   const [statusFilter, setStatusFilter] = useState<ServiceStatus | "ALL">("ALL");
+  const [complaintFilter, setComplaintFilter] = useState<"ALL" | "REGULAR" | "COMPLAINT">("ALL");
 
   const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
   const [manifestTicket, setManifestTicket] = useState<ServiceTicket | null>(null);
@@ -112,10 +116,24 @@ export default function AdminServicesPage() {
     return map;
   }, [partners]);
 
+  const serviceById = useMemo(() => {
+    const map = new Map<string, ServiceTicket>();
+    for (const ticket of services) {
+      map.set(ticket.id, ticket);
+    }
+    return map;
+  }, [services]);
+
   const filteredServices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return services
       .filter((ticket) => {
+        if (complaintFilter === "REGULAR" && ticket.isComplaint) {
+          return false;
+        }
+        if (complaintFilter === "COMPLAINT" && !ticket.isComplaint) {
+          return false;
+        }
         if (handlingFilter !== "ALL" && ticket.handlingType !== handlingFilter) {
           return false;
         }
@@ -137,7 +155,7 @@ export default function AdminServicesPage() {
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
-  }, [services, searchQuery, handlingFilter, statusFilter, partnerById]);
+  }, [services, searchQuery, handlingFilter, statusFilter, complaintFilter, partnerById]);
 
   const stats = useMemo(
     () => ({
@@ -276,6 +294,14 @@ export default function AdminServicesPage() {
               </button>
               <button
                 type="button"
+                onClick={() => setComplaintModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 shadow-xs transition hover:bg-red-100"
+              >
+                <span>⚠️</span>
+                <span>Input Komplain</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setServiceModalOpen(true)}
                 className={BTN_PRIMARY}
               >
@@ -316,10 +342,10 @@ export default function AdminServicesPage() {
             { label: "Via Mitra", value: stats.partner },
           ].map((item) => (
             <div key={item.label} className={STAT_CARD}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {item.label}
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-800">
+              <p className="mt-1 text-2xl font-black text-slate-900">
                 {item.value}
               </p>
             </div>
@@ -327,12 +353,12 @@ export default function AdminServicesPage() {
         </div>
 
         {partnersLoading && partners.length === 0 ? (
-          <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500 shadow-sm">
+          <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm font-medium text-slate-600 shadow-sm">
             Memuat data mitra...
           </section>
         ) : partners.length > 0 ? (
           <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="mb-3 text-sm font-semibold text-slate-800">
+            <h2 className="mb-3 text-sm font-bold text-slate-900">
               Mitra Rekan Terdaftar
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -342,20 +368,20 @@ export default function AdminServicesPage() {
                   className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                 >
                   <div>
-                    <p className="font-medium text-slate-800">{partner.name}</p>
-                    <p className="text-xs text-slate-500">{partner.phone}</p>
+                    <p className="font-bold text-slate-900">{partner.name}</p>
+                    <p className="text-xs font-medium text-slate-600">{partner.phone}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => openEditPartner(partner)}
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                    className="rounded-lg px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeletePartner(partner)}
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                    className="rounded-lg px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
                   >
                     Hapus
                   </button>
@@ -389,6 +415,29 @@ export default function AdminServicesPage() {
           </label>
 
           <div className="flex flex-wrap gap-3">
+            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label="Filter jenis tiket">
+              {(
+                [
+                  { value: "ALL", label: "Semua" },
+                  { value: "REGULAR", label: "Servis Reguler" },
+                  { value: "COMPLAINT", label: "Komplain" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setComplaintFilter(item.value)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    complaintFilter === item.value
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
             <div className={TAB_GROUP_CLASS} role="group" aria-label="Filter penanganan">
               {(
                 [
@@ -468,59 +517,68 @@ export default function AdminServicesPage() {
                   return (
                     <tr key={ticket.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3">
-                        <p className="font-mono font-semibold text-indigo-700">
+                        <p className="font-mono font-bold text-indigo-700">
                           {ticket.ticketNo}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs font-medium text-slate-600">
                           {formatTimestamp(ticket.createdAt)}
                         </p>
                         {ticket.isComplaint && (
-                          <div className="mt-1.5">
+                          <div className="mt-1.5 space-y-1">
                             <ComplaintBadge />
+                            {ticket.parentServiceId ? (
+                              <span className="block rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">
+                                Asal: {serviceById.get(ticket.parentServiceId)?.ticketNo ?? ticket.originalTicketNo ?? ticket.parentServiceId}
+                              </span>
+                            ) : (ticket.legacyReferenceNo || ticket.originalTicketNo) ? (
+                              <span className="block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                                Nota: {ticket.legacyReferenceNo || ticket.originalTicketNo}
+                              </span>
+                            ) : null}
                           </div>
                         )}
                         {ticket.isPaid && (
-                          <p className="mt-1 text-[11px] text-teal-400">
+                          <p className="mt-1 inline-block text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                             Sudah diambil
                           </p>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-200">
+                        <p className="font-bold text-slate-900">
                           {ticket.customerName}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs font-medium text-slate-600">
                           {ticket.customerPhone}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-slate-200">{ticket.deviceName}</p>
+                        <p className="font-bold text-slate-900">{ticket.deviceName}</p>
                         {ticket.serialNumber && (
-                          <p className="font-mono text-xs text-slate-500">
-                            {ticket.serialNumber}
+                          <p className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded inline-block mt-0.5">
+                            SN: {ticket.serialNumber}
                           </p>
                         )}
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                        <p className="mt-1 line-clamp-2 text-xs font-medium text-slate-700">
                           {ticket.problem}
                         </p>
                         {ticket.isComplaint && getComplaintWarning(ticket) && (
-                          <p className="mt-2 rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">
+                          <p className="mt-2 rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-900">
                             {getComplaintWarning(ticket)}
                           </p>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-slate-300">
+                        <span className="font-semibold text-slate-800">
                           {HANDLING_TYPE_LABEL[ticket.handlingType]}
                         </span>
                         {partner && (
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs font-medium text-slate-600">
                             {partner.name}
                           </p>
                         )}
                         {ticket.partnerStatus && (
                           <span
-                            className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${PARTNER_STATUS_BADGE[ticket.partnerStatus]}`}
+                            className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${PARTNER_STATUS_BADGE[ticket.partnerStatus]}`}
                           >
                             {PARTNER_STATUS_LABEL[ticket.partnerStatus]}
                           </span>
@@ -528,7 +586,7 @@ export default function AdminServicesPage() {
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${SERVICE_STATUS_BADGE[ticket.status]}`}
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${SERVICE_STATUS_BADGE[ticket.status]}`}
                         >
                           {SERVICE_STATUS_LABEL[ticket.status]}
                         </span>
@@ -541,7 +599,7 @@ export default function AdminServicesPage() {
                                 e.target.value as ServiceStatus,
                               )
                             }
-                            className="mt-2 block w-full max-w-[140px] rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
+                            className="mt-2 block w-full max-w-[140px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-sm"
                             aria-label={`Ubah status ${ticket.ticketNo}`}
                           >
                             {(Object.keys(SERVICE_STATUS_LABEL) as ServiceStatus[]).map(
@@ -554,12 +612,21 @@ export default function AdminServicesPage() {
                           </select>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-300">
-                        <p className="text-xs text-slate-500">Pelanggan</p>
-                        <p>{formatRupiah(ticket.customerFee)}</p>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        <p className="text-xs font-bold text-slate-600">Pelanggan</p>
+                        <p>
+                          {isWarrantyComplaint(ticket)
+                            ? "Rp 0 (Garansi)"
+                            : formatRupiah(ticket.customerFee)}
+                        </p>
+                        {ticket.isComplaint && !isWarrantyComplaint(ticket) && (
+                          <span className="mt-0.5 inline-block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.2 text-[10px] font-bold text-amber-800">
+                            Berbayar
+                          </span>
+                        )}
                         {ticket.handlingType === "PARTNER" && (
                           <>
-                            <p className="mt-1 text-xs text-slate-500">Mitra</p>
+                            <p className="mt-1 text-xs font-bold text-slate-600">Mitra</p>
                             <p>{formatRupiah(ticket.partnerFee)}</p>
                           </>
                         )}
@@ -571,7 +638,7 @@ export default function AdminServicesPage() {
                               <button
                                 type="button"
                                 onClick={() => handleSendToPartner(ticket)}
-                                className="rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-violet-500"
+                                className="rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-violet-500 shadow-sm"
                               >
                                 Kirim ke Mitra
                               </button>
@@ -582,7 +649,7 @@ export default function AdminServicesPage() {
                               <button
                                 type="button"
                                 onClick={() => openManifest(ticket)}
-                                className="rounded-lg border border-slate-600 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm"
                               >
                                 Cetak Surat Jalan
                               </button>
@@ -591,7 +658,7 @@ export default function AdminServicesPage() {
                             <button
                               type="button"
                               onClick={() => handleConfirmReturn(ticket)}
-                              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-500"
+                              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500 shadow-sm"
                             >
                               Konfirmasi Kembali
                             </button>
@@ -606,7 +673,7 @@ export default function AdminServicesPage() {
                                 variant: "reprint",
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-600 px-2.5 py-1 text-xs text-slate-300 hover:border-cyan-500/50 hover:bg-slate-800"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm"
                           >
                             <PrinterIcon className="h-3.5 w-3.5" />
                             Tanda Terima
@@ -614,7 +681,7 @@ export default function AdminServicesPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteService(ticket)}
-                            className="rounded-lg px-2.5 py-1 text-xs text-red-400 hover:bg-red-950/30"
+                            className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
                           >
                             Hapus
                           </button>
@@ -633,6 +700,14 @@ export default function AdminServicesPage() {
         open={serviceModalOpen}
         partners={partners}
         onClose={() => setServiceModalOpen(false)}
+        onSave={handleSaveService}
+      />
+
+      <ServiceComplaintModal
+        open={complaintModalOpen}
+        partners={partners}
+        existingServices={services}
+        onClose={() => setComplaintModalOpen(false)}
         onSave={handleSaveService}
       />
 

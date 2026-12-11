@@ -300,10 +300,10 @@ export default function AdminTransaksiPage() {
                     className={`${DATE_INPUT_CLASS} mt-1 block`}
                   />
                 </label>
-                <span className="hidden pb-2 text-slate-400 sm:inline" aria-hidden>
+                <span className="hidden pb-2 text-slate-600 sm:inline" aria-hidden>
                   —
                 </span>
-                <label className="text-xs font-medium text-slate-600">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   Tanggal Selesai
                   <input
                     type="date"
@@ -337,39 +337,39 @@ export default function AdminTransaksiPage() {
 
         <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <article className={`${STAT_CARD} border-indigo-200`}>
-            <p className="text-sm text-slate-500">Total Kas Retail</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-indigo-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Kas Retail</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-indigo-700">
               {formatRupiah(cashSummary.retailCash)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-600">
               Uang masuk penjualan barang (sesuai laci)
             </p>
           </article>
           <article className={`${STAT_CARD} border-violet-200`}>
-            <p className="text-sm text-slate-500">Total Kas Servis</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-violet-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Kas Servis</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-violet-700">
               {formatRupiah(cashSummary.serviceCash)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Omset pelunasan pengambilan</p>
+            <p className="mt-1 text-xs font-medium text-slate-600">Omset pelunasan pengambilan</p>
           </article>
           <article className={`${STAT_CARD} border-amber-200`}>
-            <p className="text-sm text-slate-500">Modal / Ongkos Mitra</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Modal / Ongkos Mitra</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-amber-700">
               {formatRupiah(
                 cashSummary.servicePartnerCost + cashSummary.serviceSparepartCost,
               )}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-600">
               Mitra {formatRupiah(cashSummary.servicePartnerCost)} · Sparepart{" "}
               {formatRupiah(cashSummary.serviceSparepartCost)}
             </p>
           </article>
           <article className={`${STAT_CARD} border-emerald-200`}>
-            <p className="text-sm text-slate-500">Laba Bersih Servis</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Laba Bersih Servis</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-emerald-700">
               {formatRupiah(cashSummary.serviceNetProfit)}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-600">
               Omset − ongkos mitra − sparepart
             </p>
           </article>
@@ -377,14 +377,14 @@ export default function AdminTransaksiPage() {
 
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
           <article className={STAT_CARD}>
-            <p className="text-sm text-slate-500">Nota Terfilter</p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Nota Terfilter</p>
+            <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
               {filteredSummary.totalNota.toLocaleString("id-ID")}
             </p>
           </article>
           <article className={STAT_CARD}>
-            <p className="text-sm text-slate-500">Nilai Nota Terfilter</p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Nilai Nota Terfilter</p>
+            <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">
               {formatRupiah(filteredSummary.totalPendapatan)}
             </p>
           </article>
@@ -408,7 +408,7 @@ export default function AdminTransaksiPage() {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-4 py-12 text-center text-slate-500"
+                      className="px-4 py-12 text-center font-medium text-slate-600"
                     >
                       Memuat data...
                     </td>
@@ -417,7 +417,7 @@ export default function AdminTransaksiPage() {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-4 py-12 text-center text-slate-500"
+                      className="px-4 py-12 text-center font-medium text-slate-600"
                     >
                       {transactions.length === 0
                         ? "Belum ada transaksi. Selesaikan pembayaran di Kasir untuk mencatat transaksi."
@@ -430,14 +430,14 @@ export default function AdminTransaksiPage() {
                     return (
                       <tr key={tx.id} className={TABLE_ROW_CLASS}>
                         <td className="px-4 py-3">
-                          <p className="font-mono text-indigo-700">{tx.id}</p>
+                          <p className="font-mono font-bold text-indigo-700">{tx.id}</p>
                           {tx.serviceTicketNo && (
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs font-medium text-slate-600">
                               Tiket {tx.serviceTicketNo}
                             </p>
                           )}
                           {tx.customerName && (
-                            <p className="text-xs text-slate-500">{tx.customerName}</p>
+                            <p className="text-xs font-medium text-slate-600">{tx.customerName}</p>
                           )}
                         </td>
                         <td className="px-4 py-3">

@@ -89,6 +89,9 @@ CREATE TABLE IF NOT EXISTS services (
   partner_fee NUMERIC NOT NULL DEFAULT 0,
   customer_fee NUMERIC NOT NULL DEFAULT 0,
   is_complaint BOOLEAN NOT NULL DEFAULT FALSE,
+  parent_service_id TEXT NULL REFERENCES services(id) ON DELETE SET NULL,
+  legacy_reference_no TEXT,
+  warranty_status TEXT NOT NULL DEFAULT 'non_warranty',
   original_ticket_no TEXT,
   accessories JSONB DEFAULT '["UNIT"]'::jsonb,
   estimated_completion_date DATE,
@@ -107,6 +110,12 @@ CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode);
 CREATE INDEX IF NOT EXISTS idx_transaction_items_tx ON transaction_items (transaction_id);
 CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts (customer_id);
 CREATE INDEX IF NOT EXISTS idx_services_ticket_no ON services (ticket_no);
+CREATE INDEX IF NOT EXISTS idx_services_customer_name ON services (customer_name);
+CREATE INDEX IF NOT EXISTS idx_services_customer_phone ON services (customer_phone);
+CREATE INDEX IF NOT EXISTS idx_services_is_complaint ON services (is_complaint);
+CREATE INDEX IF NOT EXISTS idx_services_parent_service_id ON services (parent_service_id);
+CREATE INDEX IF NOT EXISTS idx_services_legacy_reference_no ON services (legacy_reference_no);
+CREATE INDEX IF NOT EXISTS idx_services_warranty_status ON services (warranty_status);
 CREATE INDEX IF NOT EXISTS idx_customers_name ON customers (name);
 CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers (phone);
 CREATE INDEX IF NOT EXISTS idx_partners_name ON partners (name);

@@ -1,5 +1,3 @@
-import { COMPLAINT_BADGE } from "@/lib/ui-classes";
-
 interface ComplaintBadgeProps {
   className?: string;
   label?: string;
@@ -7,11 +5,14 @@ interface ComplaintBadgeProps {
 
 export default function ComplaintBadge({
   className = "",
-  label = "Komplain / Garansi",
+  label = "KOMPLAIN",
 }: ComplaintBadgeProps) {
   return (
-    <span className={`${COMPLAINT_BADGE} ${className}`.trim()}>
-      {label}
+    <span
+      className={`inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800 tracking-wide ${className}`.trim()}
+    >
+      <span aria-hidden>⚠️</span>
+      <span>{label}</span>
     </span>
   );
 }

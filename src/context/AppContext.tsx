@@ -59,6 +59,7 @@ import {
   applyServiceStatusSideEffects,
   computeServiceNetProfit,
   isActiveServiceStatus,
+  isWarrantyComplaint,
   normalizeWorkNotes,
   preserveServiceWorkflowStatus,
   validatePartnerInput,
@@ -989,14 +990,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         );
       }
 
+      const isFreeWarranty = isWarrantyComplaint(ticket);
       const customerFee =
         options.customerFeeOverride != null
           ? options.customerFeeOverride
-          : ticket.isComplaint
+          : isFreeWarranty
             ? 0
             : ticket.customerFee;
 
-      if (ticket.isComplaint && customerFee > 0) {
+      if (isFreeWarranty && customerFee > 0) {
         throw new Error(
           "Unit komplain/garansi tidak boleh dikenakan ongkos pelanggan (anti double-payment).",
         );

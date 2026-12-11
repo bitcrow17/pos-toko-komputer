@@ -153,7 +153,7 @@ export default function CustomerAutocomplete({
       className="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
     >
       {isSearching && (
-        <p className="px-3 py-2 text-xs text-slate-400">Mencari…</p>
+        <p className="px-3 py-2 text-xs font-medium text-slate-600">Mencari…</p>
       )}
       {suggestions.map((customer, index) => (
         <button
@@ -169,10 +169,10 @@ export default function CustomerAutocomplete({
             selectCustomer(customer);
           }}
         >
-          <span className="font-medium text-slate-800">{customer.name}</span>
-          <span className="text-xs text-slate-500">{customer.phone}</span>
+          <span className="font-semibold text-slate-900">{customer.name}</span>
+          <span className="text-xs font-medium text-slate-600">{customer.phone}</span>
           {customer.address && (
-            <span className="text-xs text-slate-400">{customer.address}</span>
+            <span className="text-xs font-medium text-slate-600">{customer.address}</span>
           )}
         </button>
       ))}

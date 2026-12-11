@@ -204,9 +204,9 @@ export default function AdminDashboardPage() {
             key={card.label}
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
-            <p className="text-sm font-medium text-slate-500">{card.label}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">{card.label}</p>
             <p
-              className={`mt-2 text-2xl font-bold tabular-nums sm:text-3xl ${card.accent}`}
+              className={`mt-2 text-2xl font-black tabular-nums sm:text-3xl ${card.accent}`}
             >
               {card.value}
             </p>
@@ -239,17 +239,17 @@ function PerformanceChartSection({ data }: { data: MonthlyPerformancePoint[] }) 
       className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
       <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
-        <h2 className="text-base font-semibold text-slate-800">
+        <h2 className="text-base font-bold text-slate-900">
           Analisis Performa 3 Bulan Terakhir
         </h2>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs font-medium text-slate-600">
           Perbandingan omzet (pendapatan) dan keuntungan bersih per bulan
         </p>
       </div>
 
       <div className="px-2 py-6 sm:px-5">
         {!hasAnyValue ? (
-          <p className="py-16 text-center text-sm text-slate-500">
+          <p className="py-16 text-center text-sm font-medium text-slate-600">
             Belum ada transaksi pada 3 bulan terakhir. Grafik akan terisi
             otomatis setelah penjualan tercatat di Kasir.
           </p>
@@ -262,20 +262,20 @@ function PerformanceChartSection({ data }: { data: MonthlyPerformancePoint[] }) 
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#334155"
+                  stroke="#e2e8f0"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="bulan"
-                  tick={{ fill: "#94a3b8", fontSize: 12 }}
-                  axisLine={{ stroke: "#475569" }}
-                  tickLine={{ stroke: "#475569" }}
+                  tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
+                  axisLine={{ stroke: "#cbd5e1" }}
+                  tickLine={{ stroke: "#cbd5e1" }}
                 />
                 <YAxis
                   tickFormatter={formatAxisRupiah}
-                  tick={{ fill: "#94a3b8", fontSize: 12 }}
-                  axisLine={{ stroke: "#475569" }}
-                  tickLine={{ stroke: "#475569" }}
+                  tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
+                  axisLine={{ stroke: "#cbd5e1" }}
+                  tickLine={{ stroke: "#cbd5e1" }}
                   width={56}
                 />
                 <Tooltip
@@ -299,7 +299,7 @@ function PerformanceChartSection({ data }: { data: MonthlyPerformancePoint[] }) 
                   iconSize={8}
                   wrapperStyle={{ paddingTop: 16 }}
                   formatter={(value) => (
-                    <span className="text-xs text-slate-400">{value}</span>
+                    <span className="text-xs font-bold text-slate-700">{value}</span>
                   )}
                 />
                 <Bar
@@ -350,10 +350,10 @@ function LowStockSection({
             : "border-slate-200 bg-slate-50"
         }`}
       >
-        <h2 className="text-base font-semibold text-slate-800">
+        <h2 className="text-base font-bold text-slate-900">
           Peringatan Stok Menipis
         </h2>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs font-medium text-slate-600">
           Produk dengan stok {LOW_STOCK_THRESHOLD} unit atau kurang
         </p>
       </div>
@@ -375,18 +375,18 @@ function LowStockSection({
                   key={product.id}
                   className={`${TABLE_ROW_CLASS} ${getLowStockRowClass(product.stock)}`}
                 >
-                  <td className="px-4 py-3 font-mono text-sm text-indigo-700">
+                  <td className="px-4 py-3 font-mono text-sm font-bold text-indigo-700">
                     {productCodeById.get(product.id) ?? "—"}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-bold text-slate-900">
                     {product.name}
                   </td>
-                  <td className="px-4 py-3 capitalize text-slate-500">
+                  <td className="px-4 py-3 capitalize font-medium text-slate-700">
                     {product.category}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span
-                      className={`inline-flex min-w-[2.5rem] justify-center tabular-nums ${getLowStockBadgeClass(product.stock)}`}
+                      className={`inline-flex min-w-[2.5rem] justify-center tabular-nums font-bold ${getLowStockBadgeClass(product.stock)}`}
                     >
                       {product.stock}
                     </span>
@@ -397,7 +397,7 @@ function LowStockSection({
           </table>
         </div>
       ) : (
-        <p className="px-5 py-10 text-center text-sm text-slate-500">
+        <p className="px-5 py-10 text-center text-sm font-medium text-slate-600">
           Semua stok barang dalam kondisi aman.
         </p>
       )}
@@ -416,14 +416,14 @@ function TopSellingSection({
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
       <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
-        <h2 className="text-base font-semibold text-slate-800">Produk Terlaris</h2>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <h2 className="text-base font-bold text-slate-900">Produk Terlaris</h2>
+        <p className="mt-0.5 text-xs font-medium text-slate-600">
           5 produk dengan total unit terjual tertinggi
         </p>
       </div>
 
       {products.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-slate-500">
+        <p className="px-5 py-10 text-center text-sm font-medium text-slate-600">
           Belum ada data penjualan. Selesaikan transaksi di Kasir untuk melihat
           produk terlaris.
         </p>
@@ -438,22 +438,22 @@ function TopSellingSection({
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums ${
                   index === 0
                     ? "bg-indigo-100 text-indigo-700 ring-1 ring-indigo-200"
-                    : "bg-slate-100 text-slate-600"
+                    : "bg-slate-100 text-slate-700"
                 }`}
               >
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-slate-800">
+                <p className="truncate font-bold text-slate-900">
                   {item.productName}
                 </p>
-                <p className="text-xs text-slate-500">{item.productId}</p>
+                <p className="text-xs font-mono font-medium text-slate-600">{item.productId}</p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-semibold tabular-nums text-slate-800">
+                <p className="text-lg font-bold tabular-nums text-slate-900">
                   {item.totalQty.toLocaleString("id-ID")}
                 </p>
-                <p className="text-xs text-slate-500">unit terjual</p>
+                <p className="text-xs font-medium text-slate-600">unit terjual</p>
               </div>
             </li>
           ))}

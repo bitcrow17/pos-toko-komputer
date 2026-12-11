@@ -362,7 +362,7 @@ export default function PurchasesPage() {
           <button
             type="button"
             onClick={() => setSuccessToast(null)}
-            className="ml-2 text-slate-400 hover:text-white"
+            className="ml-2 text-slate-300 hover:text-white"
           >
             &times;
           </button>
@@ -429,36 +429,36 @@ export default function PurchasesPage() {
       {/* Summary Cards */}
       <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Total Belanja Kulakan</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Belanja Kulakan</p>
           <p className="mt-1.5 text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">
             {formatRupiah(stats.totalPurchasesAmount)}
           </p>
-          <p className="mt-1 text-xs text-slate-400">Total pengeluaran stok aktif</p>
+          <p className="mt-1 text-xs font-medium text-slate-600">Total pengeluaran stok aktif</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Total Transaksi</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Total Transaksi</p>
           <p className="mt-1.5 text-lg font-bold tracking-tight text-indigo-600 sm:text-2xl">
-            {stats.completedCount} <span className="text-xs font-normal text-slate-400">faktur</span>
+            {stats.completedCount} <span className="text-xs font-medium text-slate-600">faktur</span>
           </p>
-          <p className="mt-1 text-xs text-slate-400">{stats.totalTransactions} total termasuk void</p>
+          <p className="mt-1 text-xs font-medium text-slate-600">{stats.totalTransactions} total termasuk void</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Barang Masuk (Unit)</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Barang Masuk (Unit)</p>
           <p className="mt-1.5 text-lg font-bold tracking-tight text-emerald-600 sm:text-2xl">
             {stats.totalUnits.toLocaleString("id-ID")}{" "}
-            <span className="text-xs font-normal text-slate-400">item</span>
+            <span className="text-xs font-medium text-slate-600">item</span>
           </p>
-          <p className="mt-1 text-xs text-slate-400">Total volume stok masuk</p>
+          <p className="mt-1 text-xs font-medium text-slate-600">Total volume stok masuk</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Faktur Dibatalkan (Void)</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Faktur Dibatalkan (Void)</p>
           <p className="mt-1.5 text-lg font-bold tracking-tight text-rose-600 sm:text-2xl">
-            {stats.voidCount} <span className="text-xs font-normal text-slate-400">faktur</span>
+            {stats.voidCount} <span className="text-xs font-medium text-slate-600">faktur</span>
           </p>
-          <p className="mt-1 text-xs text-slate-400">Stok ditarik kembali</p>
+          <p className="mt-1 text-xs font-medium text-slate-600">Stok ditarik kembali</p>
         </div>
       </section>
 
@@ -506,10 +506,10 @@ export default function PurchasesPage() {
                 placeholder="Cari berdasarkan No. Faktur, Nama Supplier, atau Catatan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
               <svg
-                className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"
+                className="absolute left-3 top-2.5 h-4 w-4 text-slate-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -591,17 +591,17 @@ export default function PurchasesPage() {
                         <tr key={p.id} className="transition hover:bg-slate-50/70">
                           <td className="py-3.5 px-4">
                             <div className="font-semibold text-slate-900">{p.invoiceNumber}</div>
-                            <div className="text-xs text-slate-400">{formatDate(p.purchaseDate)}</div>
+                            <div className="text-xs font-medium text-slate-600">{formatDate(p.purchaseDate)}</div>
                           </td>
                           <td className="py-3.5 px-4 font-medium text-slate-800">
                             {p.supplierName}
                             {p.notes && (
-                              <p className="text-xs text-slate-400 line-clamp-1 italic">{p.notes}</p>
+                              <p className="text-xs font-medium text-slate-600 line-clamp-1 italic">{p.notes}</p>
                             )}
                           </td>
                           <td className="py-3.5 px-4 text-xs">
                             <span className="font-semibold text-slate-800">{totalQty} unit</span>
-                            <span className="text-slate-400"> ({itemCount} jenis)</span>
+                            <span className="font-medium text-slate-600"> ({itemCount} jenis)</span>
                           </td>
                           <td className="py-3.5 px-4 text-right font-bold text-slate-900">
                             {formatRupiah(p.totalAmount)}
@@ -782,7 +782,7 @@ export default function PurchasesPage() {
                 <p className="mt-2 text-sm font-semibold text-slate-700">
                   Belum ada barang di daftar pembelian ini
                 </p>
-                <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+                <p className="text-xs text-slate-600 font-medium mt-1 max-w-md mx-auto">
                   Klik tombol <strong>+ Tambah Produk</strong> atau gunakan <strong>Scan Kamera</strong> untuk memilih barang dari katalog master.
                 </p>
               </div>
@@ -818,7 +818,7 @@ export default function PurchasesPage() {
                           {/* Nama Produk */}
                           <td className="py-3 px-3">
                             <div className="font-semibold text-slate-900">{it.productName}</div>
-                            <div className="text-xs text-slate-400">
+                            <div className="text-xs font-medium text-slate-600">
                               {prod?.barcode ? `Barcode: ${prod.barcode}` : `ID: ${it.productId}`}
                             </div>
                           </td>
@@ -874,7 +874,7 @@ export default function PurchasesPage() {
                             <span className="inline-block rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 border border-indigo-100">
                               {formatRupiah(simulatedWac)}
                             </span>
-                            <div className="text-[10px] text-slate-400 mt-0.5">
+                            <div className="text-[10px] font-medium text-slate-600 mt-0.5">
                               Stok jadi: {currentStock + it.quantity}
                             </div>
                           </td>
@@ -920,7 +920,7 @@ export default function PurchasesPage() {
                             <button
                               type="button"
                               onClick={() => removeItemRow(idx)}
-                              className="text-slate-400 hover:text-rose-600 transition"
+                              className="text-slate-500 hover:text-rose-600 transition"
                               title="Hapus item"
                             >
                               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1006,7 +1006,7 @@ export default function PurchasesPage() {
               <button
                 type="button"
                 onClick={() => setIsProductPickerOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
                 &times;
               </button>
@@ -1038,14 +1038,14 @@ export default function PurchasesPage() {
                     >
                       <div>
                         <div className="font-semibold text-slate-900 text-sm">{p.name}</div>
-                        <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+                        <div className="text-xs font-medium text-slate-600 flex items-center gap-2 mt-0.5">
                           <span>Stok: <strong>{p.stock}</strong></span>
                           <span>&bull;</span>
                           <span>Modal: <strong>{formatRupiah(p.purchasePrice)}</strong></span>
                           {p.barcode && (
                             <>
                               <span>&bull;</span>
-                              <span className="font-mono text-slate-500">[{p.barcode}]</span>
+                              <span className="font-mono text-slate-700 font-semibold">[{p.barcode}]</span>
                             </>
                           )}
                         </div>
@@ -1114,14 +1114,14 @@ export default function PurchasesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedPurchase(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
                 &times;
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                 Rincian Barang yang Dibeli
               </h4>
               <div className="rounded-xl border border-slate-200 overflow-hidden">
@@ -1150,7 +1150,7 @@ export default function PurchasesPage() {
                               Ya ({it.newSellingPrice ? formatRupiah(it.newSellingPrice) : "-"})
                             </span>
                           ) : (
-                            <span className="text-slate-400">Tidak</span>
+                            <span className="text-slate-600 font-medium">Tidak</span>
                           )}
                         </td>
                       </tr>
@@ -1168,7 +1168,7 @@ export default function PurchasesPage() {
             </div>
 
             <div className="p-4 border-t border-slate-200 flex justify-between items-center">
-              <span className="text-xs text-slate-400">
+              <span className="text-xs font-medium text-slate-600">
                 Dibuat pada: {formatDate(selectedPurchase.createdAt)}
               </span>
               <button

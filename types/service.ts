@@ -26,6 +26,9 @@ export type ServiceStatus =
   | "COMPLETED"
   | "CANCELLED";
 
+/** Status garansi untuk tiket servis / komplain */
+export type WarrantyStatus = "warranty" | "paid" | "non_warranty";
+
 /** Kelengkapan unit yang diterima saat intake */
 export type ServiceAccessory = "UNIT" | "CHARGER" | "BOX";
 
@@ -46,6 +49,12 @@ export interface ServiceTicket {
   customerFee: number;
   /** Unit komplain / garansi ulang — jangan klaim ongkos ganda */
   isComplaint: boolean;
+  /** ID tiket servis rujukan di database jika terhubung ke tiket lama */
+  parentServiceId?: string;
+  /** Nomor nota fisik lama / manual jika tiket sebelumnya belum ada di database */
+  legacyReferenceNo?: string;
+  /** Status garansi: 'warranty' (Rp 0), 'paid' (berbayar/kasus baru), 'non_warranty' (reguler) */
+  warrantyStatus?: WarrantyStatus;
   /** Nomor tiket / nota servis sebelumnya (jika komplain) */
   originalTicketNo?: string;
   /** Kelengkapan diterima (minimal UNIT) */

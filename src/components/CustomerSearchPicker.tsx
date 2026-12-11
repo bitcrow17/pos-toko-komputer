@@ -168,7 +168,7 @@ export default function CustomerSearchPicker({
           className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
         >
           {isSearching && (
-            <p className="px-3 py-2 text-xs text-slate-400">Mencari…</p>
+            <p className="px-3 py-2 text-xs font-medium text-slate-600">Mencari…</p>
           )}
           {dropdownItems.map((customer, index) => (
             <button
@@ -186,16 +186,16 @@ export default function CustomerSearchPicker({
             >
               {customer ? (
                 <>
-                  <span className="font-medium text-slate-800">
+                  <span className="font-semibold text-slate-900">
                     {customer.name}
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs font-medium text-slate-600">
                     {customer.phone}
                     {customer.address ? ` · ${customer.address}` : ""}
                   </span>
                 </>
               ) : (
-                <span className="font-medium text-slate-500">
+                <span className="font-semibold text-slate-700">
                   Pelanggan Umum
                 </span>
               )}

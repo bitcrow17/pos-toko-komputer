@@ -5,12 +5,14 @@ import ModuleNav from "@/src/components/ModuleNav";
 import {
   HANDLING_TYPE_LABEL,
   getComplaintWarning,
+  isWarrantyComplaint,
   PARTNER_STATUS_BADGE,
   PARTNER_STATUS_LABEL,
   SERVICE_STATUS_BADGE,
   SERVICE_STATUS_LABEL,
   SERVICE_STATUS_ORDER,
   SERVICE_ACCESSORY_LABEL,
+  formatServiceAccessoriesLabel,
   parseServiceAccessories,
 } from "@/lib/service";
 import {
@@ -30,6 +32,7 @@ import ComplaintBadge from "@/src/components/ui/ComplaintBadge";
 import CustomerAutocomplete from "@/src/components/CustomerAutocomplete";
 import PartnerFormModal from "@/src/components/PartnerFormModal";
 import ServiceFormModal from "@/src/components/ServiceFormModal";
+import ServiceComplaintModal from "@/src/components/ServiceComplaintModal";
 import ServiceIntakeReceiptModal from "@/src/components/ServiceIntakeReceiptModal";
 import ServiceManifestModal from "@/src/components/ServiceManifestModal";
 import ServicePickupReceiptModal from "@/src/components/ServicePickupReceiptModal";
@@ -95,9 +98,11 @@ export default function ServicePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [handlingFilter, setHandlingFilter] = useState<"ALL" | "INTERNAL" | "PARTNER">("ALL");
   const [statusFilter, setStatusFilter] = useState<ServiceStatus | "ALL">("ALL");
+  const [complaintFilter, setComplaintFilter] = useState<"ALL" | "REGULAR" | "COMPLAINT">("ALL");
 
   // Modals state
   const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
   const [manifestTicket, setManifestTicket] = useState<ServiceTicket | null>(null);
@@ -106,6 +111,7 @@ export default function ServicePage() {
     variant: "created" | "reprint";
   } | null>(null);
   const [editingTicket, setEditingTicket] = useState<ServiceTicket | null>(null);
+  const [detailTicket, setDetailTicket] = useState<ServiceTicket | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
 
   // Quick Intake Form state (when on 'intake' tab)
@@ -141,10 +147,24 @@ export default function ServicePage() {
     return map;
   }, [partners]);
 
+  const serviceById = useMemo(() => {
+    const map = new Map<string, ServiceTicket>();
+    for (const ticket of services) {
+      map.set(ticket.id, ticket);
+    }
+    return map;
+  }, [services]);
+
   const filteredServices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return services
       .filter((ticket) => {
+        if (complaintFilter === "REGULAR" && ticket.isComplaint) {
+          return false;
+        }
+        if (complaintFilter === "COMPLAINT" && !ticket.isComplaint) {
+          return false;
+        }
         if (handlingFilter !== "ALL" && ticket.handlingType !== handlingFilter) {
           return false;
         }
@@ -166,7 +186,7 @@ export default function ServicePage() {
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
-  }, [services, searchQuery, handlingFilter, statusFilter, partnerById]);
+  }, [services, searchQuery, handlingFilter, statusFilter, complaintFilter, partnerById]);
 
   // Statistics
   const stats = useMemo(() => {
@@ -318,7 +338,7 @@ export default function ServicePage() {
   // Checkout Payment
   const checkoutCustomerFee = useMemo(() => {
     if (!payTicket) return 0;
-    if (payTicket.isComplaint) return 0;
+    if (isWarrantyComplaint(payTicket)) return 0;
     return payTicket.customerFee ?? 0;
   }, [payTicket]);
 
@@ -464,6 +484,15 @@ export default function ServicePage() {
               </button>
               <button
                 type="button"
+                onClick={() => setComplaintModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700 shadow-xs transition hover:bg-red-100 hover:border-red-400 active:scale-98"
+                title="Input komplain servis baru atau cari dari riwayat servis sebelumnya"
+              >
+                <span>⚠️</span>
+                <span>Input Komplain</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setServiceModalOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-violet-700"
               >
@@ -524,7 +553,7 @@ export default function ServicePage() {
                   />
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"
+                    className="absolute left-3 top-2.5 h-4 w-4 text-slate-500"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -559,6 +588,35 @@ export default function ServicePage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {/* Filter Cepat: Semua, Reguler, Komplain */}
+                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1">
+                  {(
+                    [
+                      { id: "ALL", label: "Semua" },
+                      { id: "REGULAR", label: "Servis Reguler" },
+                      { id: "COMPLAINT", label: "Komplain" },
+                    ] as const
+                  ).map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => setComplaintFilter(chip.id)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                        complaintFilter === chip.id
+                          ? "bg-white text-slate-900 shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {chip.label}
+                      {chip.id === "COMPLAINT" && stats.complaints > 0 && (
+                        <span className="ml-1.5 rounded-full bg-red-100 px-1.5 py-0.2 text-[10px] font-bold text-red-700">
+                          {stats.complaints}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
                 <select
                   value={handlingFilter}
                   onChange={(e) => setHandlingFilter(e.target.value as "ALL" | "INTERNAL" | "PARTNER")}
@@ -617,7 +675,7 @@ export default function ServicePage() {
                   <tbody className={TABLE_BODY_CLASS}>
                     {filteredServices.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
+                        <td colSpan={7} className="px-4 py-12 text-center text-sm font-medium text-slate-600">
                           {searchQuery || handlingFilter !== "ALL" || statusFilter !== "ALL"
                             ? "Tidak ada tiket servis yang cocok dengan filter."
                             : "Belum ada tiket servis. Klik tombol '+ Terima Servis Baru' untuk mulai."}
@@ -636,15 +694,48 @@ export default function ServicePage() {
                           <tr key={ticket.id} className={TABLE_ROW_CLASS}>
                             {/* Tiket No */}
                             <td className="px-4 py-3">
-                              <p className="font-mono font-bold text-violet-700">
+                              <button
+                                type="button"
+                                onClick={() => setDetailTicket(ticket)}
+                                className="font-mono font-bold text-violet-700 hover:text-violet-900 hover:underline text-left"
+                                title="Lihat detail tiket servis"
+                              >
                                 {ticket.ticketNo}
-                              </p>
-                              <p className="text-[11px] text-slate-400">
+                              </button>
+                              <p className="text-[11px] font-medium text-slate-600">
                                 {formatTimestamp(ticket.createdAt)}
                               </p>
                               {ticket.isComplaint && (
-                                <div className="mt-1">
+                                <div className="mt-1 space-y-1">
                                   <ComplaintBadge />
+                                  {ticket.parentServiceId ? (
+                                    (() => {
+                                      const parentTicket = serviceById.get(ticket.parentServiceId);
+                                      return (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            if (parentTicket) {
+                                              setDetailTicket(parentTicket);
+                                            } else {
+                                              showToast(
+                                                `Tiket rujukan (${ticket.originalTicketNo ?? ticket.parentServiceId}) tidak ditemukan di daftar.`,
+                                                "info",
+                                              );
+                                            }
+                                          }}
+                                          className="block rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 hover:bg-indigo-100 text-left"
+                                          title="Klik untuk melihat detail tiket servis asal"
+                                        >
+                                          Asal: {parentTicket?.ticketNo ?? ticket.originalTicketNo ?? "Lihat Tiket"} ↗
+                                        </button>
+                                      );
+                                    })()
+                                  ) : (ticket.legacyReferenceNo || ticket.originalTicketNo) ? (
+                                    <span className="block rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                                      Nota: {ticket.legacyReferenceNo || ticket.originalTicketNo}
+                                    </span>
+                                  ) : null}
                                 </div>
                               )}
                               {ticket.isPaid && (
@@ -739,9 +830,16 @@ export default function ServicePage() {
 
                             {/* Biaya */}
                             <td className="px-4 py-3">
-                              <p className="font-semibold text-slate-800">
-                                {ticket.isComplaint ? "Rp 0 (Garansi)" : formatRupiah(ticket.customerFee || 0)}
+                              <p className="font-semibold text-slate-900">
+                                {isWarrantyComplaint(ticket)
+                                  ? "Rp 0 (Garansi)"
+                                  : formatRupiah(ticket.customerFee || 0)}
                               </p>
+                              {ticket.isComplaint && !isWarrantyComplaint(ticket) && (
+                                <span className="mt-0.5 inline-block rounded bg-amber-100 px-1.5 py-0.2 text-[10px] font-bold text-amber-800 border border-amber-200">
+                                  Berbayar / Kasus Baru
+                                </span>
+                              )}
                             </td>
 
                             {/* Actions */}
@@ -752,13 +850,22 @@ export default function ServicePage() {
                                     type="button"
                                     onClick={() => {
                                       setPayTicket(ticket);
-                                      setPayCashInput(String(ticket.customerFee || 0));
+                                      setPayCashInput(
+                                        String(isWarrantyComplaint(ticket) ? 0 : ticket.customerFee || 0),
+                                      );
                                     }}
                                     className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
                                   >
                                     Pelunasan
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailTicket(ticket)}
+                                  className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800 shadow-xs transition hover:bg-indigo-100"
+                                >
+                                  Detail
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => setEditingTicket(ticket)}
@@ -1068,7 +1175,7 @@ export default function ServicePage() {
             </div>
 
             {readyForPickupTickets.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400">
+              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm font-medium text-slate-600">
                 Tidak ada tiket servis yang siap diambil atau menunggu pelunasan saat ini.
               </div>
             ) : (
@@ -1102,9 +1209,11 @@ export default function ServicePage() {
                       </div>
 
                       <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2">
-                        <span className="text-xs text-slate-500">Total Biaya:</span>
+                        <span className="text-xs font-medium text-slate-600">Total Biaya:</span>
                         <span className="text-base font-bold text-slate-900">
-                          {ticket.isComplaint ? "Rp 0 (Garansi)" : formatRupiah(ticket.customerFee || 0)}
+                          {isWarrantyComplaint(ticket)
+                            ? "Rp 0 (Garansi)"
+                            : formatRupiah(ticket.customerFee || 0)}
                         </span>
                       </div>
                     </div>
@@ -1113,7 +1222,9 @@ export default function ServicePage() {
                       type="button"
                       onClick={() => {
                         setPayTicket(ticket);
-                        setPayCashInput(String(ticket.customerFee || 0));
+                        setPayCashInput(
+                          String(isWarrantyComplaint(ticket) ? 0 : ticket.customerFee || 0),
+                        );
                       }}
                       className="mt-4 w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
                     >
@@ -1143,19 +1254,24 @@ export default function ServicePage() {
               <button
                 type="button"
                 onClick={() => setPayTicket(null)}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-500 hover:text-slate-700"
               >
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleConfirmCheckoutPayment} className="mt-4 space-y-4">
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
-                <p className="font-semibold text-slate-800">{payTicket.customerName} ({payTicket.customerPhone})</p>
-                <p className="text-slate-600">{payTicket.deviceName} - {payTicket.problem}</p>
-                {payTicket.isComplaint && (
-                  <p className="mt-1 text-red-600 font-semibold">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <p className="font-semibold text-slate-900">{payTicket.customerName} ({payTicket.customerPhone})</p>
+                <p className="text-slate-700">{payTicket.deviceName} - {payTicket.problem}</p>
+                {payTicket.isComplaint && isWarrantyComplaint(payTicket) && (
+                  <p className="mt-1 text-red-700 font-semibold">
                     Klaim Garansi: Anti double-payment (Biaya Rp 0)
+                  </p>
+                )}
+                {payTicket.isComplaint && !isWarrantyComplaint(payTicket) && (
+                  <p className="mt-1 text-amber-800 font-semibold">
+                    Komplain Berbayar / Kasus Baru (Biaya {formatRupiah(payTicket.customerFee || 0)})
                   </p>
                 )}
               </div>
@@ -1288,6 +1404,243 @@ export default function ServicePage() {
           showToast(`Tiket servis ${created.ticketNo} berhasil dibuat!`, "success");
         }}
       />
+
+      {/* MODAL INPUT KOMPLAIN SERVIS */}
+      <ServiceComplaintModal
+        open={complaintModalOpen}
+        partners={partners}
+        existingServices={services}
+        onClose={() => setComplaintModalOpen(false)}
+        onSave={async (input: ServiceTicketInput) => {
+          const created = await addService(input);
+          setIntakeReceipt({ ticket: created, variant: "created" });
+          showToast(`Tiket komplain ${created.ticketNo} berhasil dibuat!`, "success");
+        }}
+      />
+
+      {/* MODAL DETAIL TIKET SERVIS */}
+      {detailTicket && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="detail-ticket-title"
+        >
+          <div className="fixed inset-0" aria-hidden="true" onClick={() => setDetailTicket(null)} />
+
+          <div className="relative z-10 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl my-auto flex flex-col max-h-[90vh] overflow-hidden">
+            {/* Header */}
+            <div className="border-b border-slate-200 bg-slate-50/80 px-6 py-4 flex items-start justify-between gap-3 shrink-0">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 id="detail-ticket-title" className="font-mono text-lg font-bold text-violet-700">
+                    {detailTicket.ticketNo}
+                  </h2>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${SERVICE_STATUS_BADGE[detailTicket.status]}`}
+                  >
+                    {SERVICE_STATUS_LABEL[detailTicket.status]}
+                  </span>
+                  {detailTicket.isComplaint && <ComplaintBadge />}
+                  {detailTicket.isPaid && (
+                    <span className="inline-flex rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                      Lunas / Diambil
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs font-medium text-slate-600">
+                  Diterima: {formatTimestamp(detailTicket.createdAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailTicket(null)}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"
+                aria-label="Tutup detail tiket"
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+              {/* Info Rujukan Komplain */}
+              {(detailTicket.isComplaint || detailTicket.parentServiceId || detailTicket.legacyReferenceNo) && (
+                <div className="rounded-xl border border-red-200 bg-red-50/60 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-red-700 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        Tiket Komplain
+                      </span>
+                      {isWarrantyComplaint(detailTicket) ? (
+                        <span className="rounded border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                          Garansi Servis (Rp 0)
+                        </span>
+                      ) : (
+                        <span className="rounded border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                          Berbayar / Kasus Baru
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {detailTicket.parentServiceId ? (
+                    (() => {
+                      const parent = serviceById.get(detailTicket.parentServiceId);
+                      return (
+                        <div className="rounded-lg border border-indigo-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                          <div className="space-y-0.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                              Merujuk ke Tiket Servis Asal di Database
+                            </p>
+                            <p className="text-sm font-bold text-slate-900">
+                              {parent?.ticketNo ?? detailTicket.originalTicketNo ?? detailTicket.parentServiceId}
+                              {parent && (
+                                <span className="font-medium text-slate-700">
+                                  {" "}&bull; {parent.deviceName}
+                                </span>
+                              )}
+                            </p>
+                            {parent && (
+                              <p className="text-xs text-slate-600 line-clamp-1 italic">
+                                Keluhan lama: {parent.problem}
+                              </p>
+                            )}
+                          </div>
+                          {parent && (
+                            <button
+                              type="button"
+                              onClick={() => setDetailTicket(parent)}
+                              className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 transition"
+                            >
+                              Buka Tiket Asal &rarr;
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()
+                  ) : (detailTicket.legacyReferenceNo || detailTicket.originalTicketNo) ? (
+                    <div className="rounded-lg border border-amber-200 bg-white p-3">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                        Rujukan Nota Fisik / Manual Lama
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-slate-900">
+                        {detailTicket.legacyReferenceNo || detailTicket.originalTicketNo}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-xs font-medium text-red-900">
+                      Komplain tanpa nomor nota rujukan (Nota manual tidak dicantumkan).
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Info Pelanggan & Unit */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Pelanggan</p>
+                  <p className="text-sm font-bold text-slate-900">{detailTicket.customerName}</p>
+                  <p className="text-xs font-medium text-slate-700">{detailTicket.customerPhone}</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Perangkat & Kelengkapan</p>
+                  <p className="text-sm font-bold text-slate-900">{detailTicket.deviceName}</p>
+                  {detailTicket.serialNumber && (
+                    <p className="font-mono text-xs font-medium text-slate-700">SN: {detailTicket.serialNumber}</p>
+                  )}
+                  <p className="text-xs font-medium text-slate-600">
+                    Kelengkapan: {formatServiceAccessoriesLabel(detailTicket.accessories)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Keluhan & Catatan Teknisi */}
+              <div className="space-y-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Keluhan / Detail Komplain
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium text-slate-900 whitespace-pre-wrap">
+                    {detailTicket.problem}
+                  </p>
+                </div>
+
+                {detailTicket.workNotes && (
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-indigo-800">
+                      Catatan Teknisi / Pengerjaan
+                    </p>
+                    <p className="mt-1.5 text-sm font-medium text-slate-900 whitespace-pre-wrap">
+                      {detailTicket.workNotes}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Penanganan & Biaya */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Penanganan</p>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    {HANDLING_TYPE_LABEL[detailTicket.handlingType]}
+                  </p>
+                  {detailTicket.partnerId && (
+                    <p className="text-xs font-semibold text-violet-700 mt-0.5">
+                      Mitra: {partnerById.get(detailTicket.partnerId)?.name ?? detailTicket.partnerId}
+                    </p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Biaya Pelanggan</p>
+                  <p className="mt-1 text-lg font-black text-slate-900">
+                    {isWarrantyComplaint(detailTicket)
+                      ? "Rp 0 (Garansi)"
+                      : formatRupiah(detailTicket.customerFee || 0)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="border-t border-slate-200 bg-slate-50/80 px-6 py-4 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailTicket;
+                    setDetailTicket(null);
+                    setEditingTicket(target);
+                  }}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 transition"
+                >
+                  Edit / Update Status
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailTicket;
+                    setDetailTicket(null);
+                    setIntakeReceipt({ ticket: target, variant: "reprint" });
+                  }}
+                  className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition"
+                >
+                  Cetak Tanda Terima
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailTicket(null)}
+                className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL KELOLA MITRA */}
       <PartnerFormModal
